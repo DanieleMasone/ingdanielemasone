@@ -19,6 +19,7 @@ const TradingPerformanceChart = lazy(() =>
  * text, description, disclaimer, call-to-action links, and a trading performance chart.
  * The copy and actions use a responsive layout so CTAs stack on mobile and sit
  * beside the text on wider screens.
+ * The registration referral is qualified as sponsored.
  *
  * Uses translations for all textual content via react-i18next.
  *
@@ -68,7 +69,7 @@ export default function Trading() {
                         <ButtonLink href="https://www.etoro.com/people/danielemasone" color="green">
                             {t("trading_cta")}
                         </ButtonLink>
-                        <ButtonLink href="https://etoro.tw/44k4LJg" color="blue">
+                        <ButtonLink href="https://etoro.tw/44k4LJg" color="blue" sponsored>
                             {t("trading_signup")}
                         </ButtonLink>
                         <p className="max-w-sm text-center text-xs leading-5 text-gray-600 dark:text-gray-400 lg:text-right">

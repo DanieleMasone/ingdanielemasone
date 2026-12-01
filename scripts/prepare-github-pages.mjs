@@ -172,7 +172,8 @@ export const buildSitemap = ({config}) => {
 };
 
 /**
- * Builds a robots file for the GitHub Pages project path.
+ * Builds the compatibility robots artifact published under the project path.
+ * Google reads crawl rules from the host-root robots.txt.
  *
  * @param {{config: object}} params - SEO configuration containing the public site URL.
  * @returns {string} Robots file content.

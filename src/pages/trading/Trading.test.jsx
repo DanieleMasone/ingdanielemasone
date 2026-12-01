@@ -121,7 +121,7 @@ describe("Trading component", () => {
         const signup = await screen.findByRole("link", {name: /sign up on etoro/i});
         expect(signup).toHaveAttribute("href", "https://etoro.tw/44k4LJg");
         expect(signup).toHaveAttribute("target", "_blank");
-        expect(signup).toHaveAttribute("rel", "noopener noreferrer");
+        expect(signup).toHaveAttribute("rel", "noopener noreferrer sponsored");
         expect(screen.getByText(/registration link is a referral link/i)).toBeInTheDocument();
     });
 

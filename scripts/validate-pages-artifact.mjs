@@ -114,6 +114,7 @@ export const validatePagesArtifact = async ({rootDirectory = repositoryRoot} = {
         }
     }
 
+    // Validate the project-path artifact. Host-root crawl rules are outside this build.
     const robots = await fs.readFile(robotsPath, "utf8");
     requireContent(robots, `Allow: ${sitePath}`, robotsPath);
     requireContent(robots, `Sitemap: ${config.siteUrl}/sitemap.xml`, robotsPath);

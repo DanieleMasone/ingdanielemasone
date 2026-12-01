@@ -19,6 +19,14 @@ describe("ButtonLink", () => {
         expect(link).toHaveAttribute("rel", "noopener noreferrer");
     });
 
+    test("qualifies sponsored links while preserving new-tab security", () => {
+        render(<ButtonLink href="https://example.com" color="blue" sponsored>Referral</ButtonLink>);
+
+        const link = screen.getByRole("link", {name: "Referral"});
+        expect(link).toHaveAttribute("target", "_blank");
+        expect(link).toHaveAttribute("rel", "noopener noreferrer sponsored");
+    });
+
     test("applies correct base classes", () => {
         render(<ButtonLink href="#" color="green">Button</ButtonLink>);
 

@@ -25,7 +25,7 @@ const ITEMS_PER_PAGE = 6;
  * Displays a paginated list of programming courses, each with title, description,
  * duration, technologies used, local cover art, and clear Udemy calls to action.
  * When a direct purchase referral link is available it is rendered as the
- * primary action while the public Udemy course page remains available as a
+ * primary action and qualified as sponsored. The public Udemy course page is a
  * secondary reference link.
  *
  * @component
@@ -130,7 +130,7 @@ export default function Courses() {
                                                 <a
                                                     href={course.payLink}
                                                     target="_blank"
-                                                    rel="noopener noreferrer"
+                                                    rel="noopener noreferrer sponsored"
                                                     className={clsx(interactiveClasses.coursePrimaryLink, interactiveClasses.focusRing)}
                                                     aria-label={`${t("courses_page.buy_link")} - ${courseTitle}`}
                                                 >

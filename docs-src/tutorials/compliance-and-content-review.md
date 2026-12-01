@@ -50,6 +50,12 @@ WCAG 2.2 AA is the engineering target, not a certification claim. The maintained
 
 ## Trading and commercial review
 
+Qualify compensated or incentivized outbound links with
+`rel="noopener noreferrer sponsored"` when they open in a new tab. This applies
+to the Udemy referral purchase links and eToro registration referral. Ordinary
+Udemy course pages and the eToro profile use only `noopener noreferrer`.
+[Google's outbound link guidance](https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links)
+
 The eToro short URL redirects through affiliate parameters (`A=11`, `ref=26113157`, `utm_medium=RAF`) and sets third-party attribution cookies only after the visitor follows it. Udemy purchase URLs contain `referralCode`. Both relationships are disclosed close to their actions. The repository cannot establish compensation terms, contractual relationships, or whether the Trading content is a regulated recommendation. Do not add buy/sell/hold language, target prices, expected returns, urgency, safety claims, copy-trading invitations, or new broker links without qualified review.
 
 Profile-status copy may describe `eToro Pro Investor Cadet` and a verified X affiliation with eToro Pro Investor only while those public profile facts remain current. The affiliation must not be presented as evidence of investment performance, regulatory authorization, suitability, strategy approval, or guaranteed results.

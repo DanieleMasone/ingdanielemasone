@@ -173,7 +173,7 @@ describe('Courses component', () => {
         buyLinks.forEach(link => {
             expect(link).toHaveAttribute("href");
             expect(link).toHaveAttribute("target", "_blank");
-            expect(link).toHaveAttribute("rel", "noopener noreferrer");
+            expect(link).toHaveAttribute("rel", "noopener noreferrer sponsored");
         });
 
         expect(screen.getByRole("link", {name: "View on Udemy - course_0"}))

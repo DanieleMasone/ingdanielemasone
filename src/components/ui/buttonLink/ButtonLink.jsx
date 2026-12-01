@@ -14,10 +14,11 @@ import {interactiveClasses} from "@/styles/commonClasses";
  * @param {string} props.href - Target URL for the link.
  * @param {React.ReactNode} props.children - Content inside the button.
  * @param {"green" | "blue"} props.color - Visual theme color variant.
+ * @param {boolean} [props.sponsored=false] - Qualifies a commercial or incentivized destination for search engines.
  *
  * @returns {React.JSX.Element} External anchor styled as a CTA button.
  */
-export function ButtonLink({href, children, color}) {
+export function ButtonLink({href, children, color, sponsored = false}) {
     const colorClasses = {
         green: interactiveClasses.linkButtonGreen,
         blue: interactiveClasses.linkButtonBlue,
@@ -27,7 +28,7 @@ export function ButtonLink({href, children, color}) {
         <a
             href={href}
             target="_blank"
-            rel="noopener noreferrer"
+            rel={sponsored ? "noopener noreferrer sponsored" : "noopener noreferrer"}
             className={clsx(
                 interactiveClasses.linkButtonBase,
                 interactiveClasses.focusRing,

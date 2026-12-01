@@ -67,13 +67,14 @@ Structured data helps search engines understand the visible portfolio content; i
 
 The sitemap contains only routes marked with `sitemap: true` in `src/config/seo.json`.
 
-Legal pages are intentionally excluded from the sitemap and use `noindex, follow`.
+Legal pages are excluded from the sitemap and use `noindex, follow`. Google
+must be able to crawl a page to read its meta robots indexing directive.
 
-`robots.txt` allows the project path and references:
-
-```text
-https://danielemasone.github.io/ingdanielemasone/sitemap.xml
-```
+The GitHub Pages project publishes its compatibility artifact at
+`/ingdanielemasone/robots.txt`. Google looks for
+`https://danielemasone.github.io/robots.txt` for crawl rules and robots-based
+sitemap discovery. Submit the project sitemap directly in Search Console.
+[Google's robots.txt location rules](https://developers.google.com/crawling/docs/robots-txt/create-robots-txt)
 
 Generated `/docs/` and `/test-coverage/` resources are not portfolio landing pages and are not included in the public sitemap.
 
@@ -110,12 +111,14 @@ Submit this sitemap URL:
 https://danielemasone.github.io/ingdanielemasone/sitemap.xml
 ```
 
-If a page is not indexed, inspect the generated route HTML in `dist/<route>/index.html` and verify:
+For an indexable page that is missing from Search, use URL Inspection to check
+the live fetch, rendered content and Google-selected canonical. Compare with
+the generated route HTML in `dist/<route>/index.html` and verify:
 
 - canonical URL includes `/ingdanielemasone/`;
 - robots is `index, follow`;
 - the route appears in `dist/sitemap.xml`;
-- `robots.txt` does not block the project path;
+- the host-root crawl rules allow the route and its required assets;
 - the deployed URL has a trailing slash and returns the expected route HTML.
 
 ## CI deployment flow
