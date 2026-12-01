@@ -98,7 +98,7 @@
       "spring_modulith_order_platform": {
         "summary": "Monolito modular para gestión de pedidos con Spring Boot, Spring Modulith, PostgreSQL y contratos OpenAPI-first, con límites de módulo verificados sin infraestructura distribuida.",
         "highlights": {
-          "architecture": "Un único desplegable Spring Boot con módulos customers, pricing, orders, payments y notifications gobernados por Spring Modulith y verificados con ApplicationModules.verify().",
+          "architecture": "Spring Modulith verifica los límites entre módulos. Su registro de eventos en PostgreSQL permite reintentar las entregas pendientes al reiniciar, con manejadores idempotentes.",
           "contract": "Contrato REST OpenAPI-first, persistencia PostgreSQL con Flyway y respuestas RFC 7807 ProblemDetail hacen explícitos el API y el comportamiento de datos.",
           "quality": "La CI Maven valida pruebas de integración con Testcontainers, documentación OpenAPI generada, cobertura JaCoCo, Javadoc, Docker Compose y artefactos GitHub Pages."
         }
@@ -154,24 +154,24 @@
       "form_schema_runtime": {
         "summary": "Runtime TypeScript framework-agnostic que renderiza formularios HTML accesibles desde esquemas declarativos, con puntos de extensión tipados y un paquete npm público.",
         "highlights": {
-          "runtime": "El core expone createForm, esquemas tipados, validadores, renderers e instancias de formulario sin dependencias de frameworks.",
+          "runtime": "La API tipada renderiza formularios a partir de esquemas JSON con visibilidad condicional de campos y admite validadores y renderizadores personalizados.",
           "accessibility": "Controles nativos, labels asociadas, aria-invalid, aria-describedby, comunicación de campos requeridos y resumen de errores con focus mantienen los formularios utilizables.",
-          "delivery": "Vite, Vitest, Playwright, TypeDoc, GitHub Pages, coverage y el paquete npm form-schema-runtime hacen inspeccionables la API pública y los quality gates."
+          "delivery": "Los ejemplos publicados para React, Vue y Angular muestran cómo integrar el paquete npm y gestionar el ciclo de vida del formulario."
         }
       },
       "ui_headless_runtime": {
         "summary": "Biblioteca TypeScript framework-agnostic de controladores UI headless accesibles, que separa estado, comportamiento de teclado y focus, y lifecycle del markup y estilo del consumidor.",
         "highlights": {
-          "runtime": "Paquete sin dependencias runtime y sin CSS runtime: la biblioteca gobierna estado, eventos, cleanup, focus, selección y posicionamiento, mientras la aplicación mantiene markup, estilo y renderizado.",
+          "runtime": "Los controladores tipados admiten estado controlado o autónomo, instantáneas inmutables y coordinación de elementos superpuestos. El paquete se distribuye sin CSS ni dependencias de ejecución.",
           "accessibility": "Componentes como Dialog, Popover, Tabs, Listbox, Combobox, Tooltip y Navigation Menu siguen patrones WAI-ARIA, comportamiento de teclado, relaciones semánticas y teardown idempotente.",
           "delivery": "TypeScript strict, tests de navegador con Vitest, controles Playwright y axe, API Extractor, TypeDoc y verificación del paquete respaldan Pages y releases npm mediante OIDC."
         }
       },
       "saas_analytics_dashboard": {
-        "summary": "Dashboard de gestión SaaS en Next.js 16 que muestra arquitectura frontend de producto, mock APIs tipadas, estados de ruta, analytics accesibles y despliegue en GitHub Pages.",
+        "summary": "Panel Next.js para supervisar ingresos, estado de los clientes y riesgos de entrega, con gráficos accesibles y estados explícitos de carga, error y ausencia de datos.",
         "highlights": {
           "product": "Los espacios revenue, customers, delivery, health y settings están organizados para lectura rápida, comparación y uso operativo repetido.",
-          "data": "Static data mode, TanStack Query, estados loading/error/retry/empty y gráficos accesibles hacen realista el flujo de datos frontend.",
+          "data": "La API simulada y la exportación estática con datos locales comparten contratos tipados y gestionan el estado de las consultas con TanStack Query.",
           "delivery": "Quality gates con TypeScript, ESLint, Vitest, Testing Library, Playwright E2E, coverage V8, TypeDoc y export estático Pages."
         }
       },
@@ -196,7 +196,7 @@
         "highlights": {
           "positioning": "Separa delivery profesional, repositorios públicos con enlaces live/docs/coverage, cursos, certificaciones, testimonios y trading en secciones navegables.",
           "seo": "SEO GitHub Pages con HTML por ruta, URLs canónicas, structured data, social preview, sitemap, robots y base path /ingdanielemasone/.",
-          "documentation": "JSDoc/Docdash, coverage V8 y tests Playwright de confianza de despliegue se publican junto al sitio mediante CI/CD Pages."
+          "documentation": "GitHub Actions ejecuta las pruebas de Playwright sobre la compilación de producción. GitHub Pages publica el sitio junto con la referencia JSDoc y el informe de cobertura V8."
         }
       }
     }

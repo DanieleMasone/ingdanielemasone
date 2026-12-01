@@ -98,7 +98,7 @@
       "spring_modulith_order_platform": {
         "summary": "Modular order-management monolith with Spring Boot, Spring Modulith, PostgreSQL and OpenAPI-first contracts, demonstrating enforced module boundaries without distributed infrastructure.",
         "highlights": {
-          "architecture": "Single Spring Boot deployable with customers, pricing, orders, payments and notifications modules governed by Spring Modulith and verified with ApplicationModules.verify().",
+          "architecture": "Spring Modulith verifies module boundaries. Its PostgreSQL-backed event registry supports retrying unfinished deliveries on restart, with idempotent handlers.",
           "contract": "OpenAPI-first REST contract, PostgreSQL persistence with Flyway and RFC 7807 ProblemDetail responses keep API and data behavior explicit.",
           "quality": "Maven CI validates Testcontainers integration tests, generated OpenAPI docs, JaCoCo coverage, Javadoc, Docker Compose and GitHub Pages artifacts."
         }
@@ -154,24 +154,24 @@
       "form_schema_runtime": {
         "summary": "Framework-agnostic TypeScript runtime that renders accessible HTML forms from declarative schemas, with typed extension points and a published npm package.",
         "highlights": {
-          "runtime": "The core exposes createForm, typed schemas, validators, renderers and form instances without framework dependencies.",
+          "runtime": "The typed API renders forms from JSON schemas with conditional field visibility and supports custom validators and renderers.",
           "accessibility": "Native controls, associated labels, aria-invalid, aria-describedby, required-state communication and focused error summaries keep generated forms usable.",
-          "delivery": "Vite, Vitest, Playwright, TypeDoc, GitHub Pages, coverage and the form-schema-runtime npm package make the public API and quality gates inspectable."
+          "delivery": "Published React, Vue and Angular examples show how to integrate the npm package and manage the form lifecycle."
         }
       },
       "ui_headless_runtime": {
         "summary": "Framework-agnostic TypeScript library of accessible headless UI controllers, separating state, keyboard and focus behavior, and lifecycle from consumer markup and styling.",
         "highlights": {
-          "runtime": "Zero-runtime-dependency and no-runtime-CSS package: the library owns state, events, cleanup, focus, selection and positioning while the application owns markup, styling and rendering.",
+          "runtime": "Typed controllers provide controlled or self-managed state, immutable snapshots and coordinated overlays. The package ships without CSS or runtime dependencies.",
           "accessibility": "Components such as Dialog, Popover, Tabs, Listbox, Combobox, Tooltip and Navigation Menu follow WAI-ARIA patterns, keyboard behavior, semantic relationships and idempotent teardown.",
           "delivery": "Strict TypeScript, Vitest browser tests, Playwright and axe checks, API Extractor, TypeDoc and package verification support Pages delivery and OIDC-based npm releases."
         }
       },
       "saas_analytics_dashboard": {
-        "summary": "Next.js 16 SaaS management dashboard showcasing product-grade frontend architecture, typed mock APIs, route states, accessible analytics and GitHub Pages deployment.",
+        "summary": "Next.js dashboard for reviewing revenue, customer health and delivery risk, with accessible charts and explicit loading, error and empty states.",
         "highlights": {
           "product": "Revenue, customers, delivery, health and settings workspaces are organized for scanning, comparison and repeated operational use.",
-          "data": "Static data mode, TanStack Query, loading/error/retry/empty states and accessible charts make the frontend data flow realistic.",
+          "data": "The mock API and static export with local data share typed contracts and query state management through TanStack Query.",
           "delivery": "Quality gates cover TypeScript, ESLint, Vitest, Testing Library, Playwright E2E, V8 coverage, TypeDoc and Pages static export."
         }
       },
@@ -196,7 +196,7 @@
         "highlights": {
           "positioning": "Separates professional delivery, public repositories with live/docs/coverage links, courses, certifications, testimonials and trading into navigable sections.",
           "seo": "GitHub Pages SEO with route-specific HTML, canonical URLs, structured data, social preview, sitemap, robots and the /ingdanielemasone/ base path.",
-          "documentation": "JSDoc/Docdash, V8 coverage and deployment-confidence Playwright tests are published beside the site through the Pages CI/CD flow."
+          "documentation": "GitHub Actions runs Playwright against the production build. GitHub Pages publishes the site alongside the JSDoc reference and V8 coverage report."
         }
       }
     }
