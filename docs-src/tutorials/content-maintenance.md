@@ -36,6 +36,17 @@ Check:
 - card link names and mobile wrapping;
 - pagination impact on `/github-projects/`.
 
+Use shared technology labels for the languages, frameworks, platforms, and
+tooling that explain how a project is built, tested, or delivered. Show major
+versions for core technologies where the generation matters, such as TypeScript
+5 versus 6 or Tailwind CSS 3 versus 4. Use unversioned names for tools such as
+Vitest, Playwright, and axe. Include a minor or patch version only when it
+explains a specific compatibility or architectural constraint.
+
+Review the labels manually when a repository's stack materially changes. Verify
+them against that repository's manifests and lockfiles, Maven or container
+configuration, and CI or project documentation for tooling in use.
+
 Focused tests usually live in `src/pages/githubProjects/GithubProjects.test.jsx`. Update E2E only when browser behavior, pagination, routing or published links change in a deployment-relevant way.
 
 ## Professional projects

@@ -557,13 +557,30 @@ describe("GithubProjects", () => {
             .toBe("https://danielemasone.github.io/ingdanielemasone/docs/");
         expect(byType("portfolio-online-cv", "coverage"))
             .toBe("https://danielemasone.github.io/ingdanielemasone/test-coverage/");
+    });
 
+    test("keeps major stack generations and unversioned tooling in the technology badges", () => {
         const techByProject = (projectId) =>
-            githubProjects.find((project) => project.id === projectId)?.tech;
+            githubProjects.find((project) => project.id === projectId).tech.split(", ");
 
-        expect(techByProject("saas-analytics-dashboard")).toContain("Playwright");
-        expect(techByProject("spring-modulith-order-platform")).toContain("Spring Modulith");
-        expect(techByProject("spring-modulith-order-platform")).toContain("PostgreSQL 17");
+        for (const project of githubProjects) {
+            const labels = project.tech.split(", ");
+            expect(new Set(labels).size, project.id).toBe(labels.length);
+            if (project.category === "backend") {
+                expect(labels.filter((label) => label.startsWith("Spring Boot")), project.id)
+                    .toEqual(["Spring Boot 4"]);
+                expect(labels.filter((label) => label.startsWith("PostgreSQL")), project.id)
+                    .toEqual(project.id === "react-bff-gateway" ? [] : ["PostgreSQL"]);
+            } else {
+                expect(labels.filter((label) => label.startsWith("Vitest")), project.id)
+                    .toEqual(["Vitest"]);
+            }
+        }
+
+        expect(techByProject("saas-analytics-dashboard")).toEqual(expect.arrayContaining([
+            "Playwright", "TypeScript 5", "Tailwind CSS 4"
+        ]));
+        expect(techByProject("spring-modulith-order-platform")).toContain("Spring Modulith 2");
         expect(techByProject("frontend-performance-lab")).toContain("TypeScript 6");
         expect(techByProject("frontend-performance-lab")).toContain("Browser Performance API");
         expect(techByProject("enterprise-ux-motion-lab")).toContain("Motion 12");
@@ -573,12 +590,16 @@ describe("GithubProjects", () => {
         expect(techByProject("ui-headless-runtime")).toContain("zero runtime dependencies");
         expect(techByProject("ui-headless-runtime")).toContain("API Extractor");
         expect(techByProject("ui-headless-runtime")).toContain("WAI-ARIA interaction patterns");
-        expect(techByProject("order-events-service")).toContain("Kafka");
-        expect(techByProject("order-events-service")).toContain("Spring Boot 3.4.5");
-        expect(techByProject("order-events-service")).toContain("RFC 9457");
+        expect(techByProject("order-events-service")).toContain("Spring Kafka");
+        expect(techByProject("order-events-service")).toContain("RFC 9457 Problem Details");
         expect(techByProject("enterprise-data-workbench")).toContain("Playwright");
         expect(techByProject("enterprise-data-workbench")).toContain("dnd-kit");
-        expect(techByProject("portfolio-online-cv")).toContain("Playwright");
+        expect(techByProject("headless-commerce")).toEqual(expect.arrayContaining([
+            "TypeScript 6", "Tailwind CSS 4"
+        ]));
+        expect(techByProject("portfolio-online-cv")).toEqual(expect.arrayContaining([
+            "Playwright", "axe", "Tailwind CSS 3", "Headless UI"
+        ]));
     });
 
     test("filters repositories by category", async () => {
