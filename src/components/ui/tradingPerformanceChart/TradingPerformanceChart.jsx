@@ -94,7 +94,8 @@ const getCumulativeReturns = (returns) => {
  * Monthly and annual summary periods are text labels rather than headings, so
  * the page keeps a continuous `h1` to `h2` hierarchy. The monthly year buttons
  * form a localized accessible group, with compact desktop spacing between the
- * selector and its return cards.
+ * selector and its return cards. The monthly cards scroll on mobile and reflow
+ * into multiple rows on wider screens to make room for localized labels.
  *
  * Translations are provided by `react-i18next`.
  *
@@ -404,7 +405,7 @@ export function TradingPerformanceChart({
                     </div>
 
                     <div className="p-4 sm:pt-0">
-                        <div className="hidden grid-cols-12 gap-3 sm:grid">
+                        <div className="hidden grid-cols-4 gap-3 sm:grid lg:grid-cols-6">
                             {selectedYearReturns.map((value, index) => {
                                 const monthLabel = months[index] || `M${index + 1}`;
 
@@ -413,7 +414,7 @@ export function TradingPerformanceChart({
                                         <p className="mb-1 text-center text-sm font-bold text-gray-900 dark:text-gray-100">
                                             {monthLabel}
                                         </p>
-                                        <p className={clsx(getReturnTextClass(value), "text-xs")}>
+                                        <p className={clsx(getReturnTextClass(value), "break-words text-xs")}>
                                             {t("performance_return_label")}
                                         </p>
                                         <p className={clsx(getReturnTextClass(value), "mt-1 break-words text-sm font-bold")}>

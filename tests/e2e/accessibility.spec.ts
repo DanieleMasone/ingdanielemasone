@@ -178,6 +178,29 @@ test('trading chart exposes a non-visual data table fallback', async ({page}) =>
   await expect(page.getByRole('table', {name: /Performance - Vista Mensile/i})).toBeAttached();
 });
 
+test('trading monthly return labels fit inside their cards at and above the grid breakpoint', async ({page}) => {
+  await page.goto('trading/');
+
+  const performance = page.locator('section').filter({
+    has: page.getByRole('heading', {name: 'Performance', exact: true}),
+  });
+  const labels = performance.getByText('Rendimento', {exact: true})
+    .and(page.locator('p'))
+    .filter({visible: true});
+
+  for (const width of [640, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    await expect(labels).toHaveCount(12);
+    await expect.poll(() => labels.evaluateAll((nodes) => Math.max(...nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      const label = node.getBoundingClientRect();
+      return Math.max(label.left - text.left, text.right - label.right);
+    }))), `return label overflow at ${width}px`).toBeLessThanOrEqual(1);
+  }
+});
+
 test('trading year selector stays visually connected to the monthly summary on desktop', async ({page}) => {
   await page.setViewportSize({width: 1366, height: 768});
   await page.goto('trading/');
