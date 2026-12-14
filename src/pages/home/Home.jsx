@@ -42,7 +42,8 @@ const focusItems = [
  * Presents the primary professional positioning, calls to action, profile card,
  * source-backed proof metrics, and focus areas. Narrow viewports keep identity
  * and next actions ahead of supporting profile and proof content, while desktop
- * preserves the split hero layout.
+ * preserves the split hero layout. The proof section uses its own inline size
+ * to add columns when the metric labels and focus items have room.
  *
  * @component
  * @module pages/home/Home
@@ -143,8 +144,9 @@ export default function Home() {
                         <AvatarCard/>
                     </div>
 
-                    <div className="flex flex-col gap-6 lg:col-start-1 lg:row-start-2">
-                        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="home-metrics">
+                    <div className="flex flex-col gap-6 [container-type:inline-size] lg:col-start-1 lg:row-start-2">
+                        <dl className="grid grid-cols-2 gap-3 lg:[@container_(min-width:42rem)]:grid-cols-4"
+                            data-testid="home-metrics">
                             {heroMetrics.map(({valueKey, labelKey}) => (
                                 <div
                                     key={valueKey}

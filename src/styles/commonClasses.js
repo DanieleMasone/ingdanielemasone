@@ -24,7 +24,7 @@
  * @property {string} filterSidebar - Width-constrained sticky desktop sidebar wrapper for route-level filters.
  * @property {string} horizontalFilterBar - Horizontal filter controls with compact scrolling on small screens.
  * @property {string} sidebarFilterBar - Sidebar filter controls that switch from horizontal scrolling to a vertical desktop rail.
- * @property {string} focusList - Responsive list layout for compact portfolio focus items.
+ * @property {string} focusList - One or two equal columns based on the width of the Home proof section.
  * @property {string} focusMarker - Decorative marker aligned with the first text line of portfolio focus items.
  * @property {string} tradingIntroLayout - Responsive trading intro layout with CTA actions beside the copy on desktop.
  * @property {string} tradingIntroCopy - Readable trading page copy stack.
@@ -63,8 +63,8 @@ export const layoutClasses = {
   sidebarFilterBar:
       "flex min-w-0 max-w-full flex-row gap-2 overflow-x-auto snap-x pb-2 scrollbar-hide md:flex-col md:overflow-visible md:snap-none md:pb-0",
   focusList:
-      "grid grid-cols-1 gap-2 text-left sm:grid-cols-3 md:flex md:flex-wrap md:justify-start",
-  focusMarker: "mt-[0.42em] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 dark:bg-blue-300 md:mt-0",
+      "grid grid-cols-1 gap-2 text-left [@container_(min-width:30rem)]:grid-cols-2",
+  focusMarker: "mt-[0.42em] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 dark:bg-blue-300",
   tradingIntroLayout:
       "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:items-start",
   tradingIntroCopy:
@@ -135,7 +135,7 @@ export const surfaceClasses = {
   testimonialQuote:
       "relative rounded-lg border border-gray-100/70 bg-white/60 px-3 py-3 shadow-inner dark:border-gray-700/60 dark:bg-gray-900/40",
   focusItem:
-      "inline-flex w-full items-start gap-2 rounded-lg border border-blue-200/80 bg-white/70 px-3 py-2 text-sm font-semibold leading-snug text-blue-900 shadow-sm backdrop-blur-sm transition dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100 md:w-auto md:items-center md:rounded-full md:px-3.5 md:py-1.5",
+      "flex items-start gap-2 rounded-lg border border-blue-200/80 bg-white/70 px-3 py-2 text-sm font-semibold leading-snug text-blue-900 shadow-sm backdrop-blur-sm transition dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100",
 };
 
 /**

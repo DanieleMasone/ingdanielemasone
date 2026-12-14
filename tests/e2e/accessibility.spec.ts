@@ -28,8 +28,34 @@ test('desktop header controls are keyboard reachable', async ({page}) => {
 test('home proof content reflows with reduced motion and 200% text', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
 
+  const expectFocusLayout = async (columns: number) => {
+    const items = page.getByRole('list', {name: 'Aree di focus', exact: true}).getByRole('listitem');
+    await expect(items).toHaveCount(5);
+    const geometry = await items.evaluateAll((elements) => elements.map((item) => {
+      const box = item.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(item);
+      const contentFits = [...range.getClientRects()].every((rect) =>
+        rect.left >= box.left - 1 && rect.right <= box.right + 1
+        && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1
+      );
+      return {x: box.x, y: Math.round(box.y), bottom: Math.round(box.bottom), width: box.width, contentFits};
+    }));
+
+    expect(geometry.every((item) => item.contentFits)).toBe(true);
+    const widths = geometry.map((item) => item.width);
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    for (const [index, item] of geometry.entries()) {
+      expect(item.x).toBeCloseTo(geometry[index % columns].x, 0);
+      expect(item.y).toBe(geometry[index - index % columns].y);
+      if (index >= columns) expect(item.y).toBeGreaterThanOrEqual(geometry[index - columns].bottom);
+    }
+    if (columns === 2) expect(geometry[1].x).toBeGreaterThan(geometry[0].x);
+  };
+
   for (const viewport of [
     {width: 1440, height: 900},
+    {width: 1024, height: 900},
     {width: 768, height: 1024},
     {width: 390, height: 844},
   ]) {
@@ -56,6 +82,7 @@ test('home proof content reflows with reduced motion and 200% text', async ({pag
       });
 
     expect(valueOffsetsByRow.every((offset) => offset <= 1)).toBe(true);
+    await expectFocusLayout(viewport.width === 390 ? 1 : 2);
 
     const overflow = await page.evaluate(() => (
       document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -80,6 +107,7 @@ test('home proof content reflows with reduced motion and 200% text', async ({pag
   ));
   expect(enlargedTextOverflow).toBeLessThanOrEqual(1);
   await expect(page.getByRole('link', {name: /Esplora i progetti GitHub/i})).toBeVisible();
+  await expectFocusLayout(1);
 });
 
 test.describe('mobile keyboard navigation', () => {
