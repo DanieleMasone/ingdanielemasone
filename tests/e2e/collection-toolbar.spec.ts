@@ -44,7 +44,11 @@ test.describe('mobile collection toolbar', () => {
     await page.goto('github-projects/');
 
     await expect(page.getByRole('heading', {name: 'Progetti GitHub'})).toBeVisible();
-    await expect(page.getByTestId('collection-summary')).toHaveText(/1\u20133 di \d+ repository/);
+    await expect(page.getByTestId('collection-summary')).toHaveText('1–3 di 14 repository');
+    const library = page.getByRole('region', {name: 'Enterprise Architecture Rules'});
+    await expect(library.getByRole('link')).toHaveCount(5);
+    await expect(library.getByRole('link', {name: 'Artefatto su Maven Central: Enterprise Architecture Rules'}))
+      .toBeVisible();
     await expect(page.getByRole('navigation', {name: 'Paginazione'})).toBeVisible();
 
     const metrics = await page.evaluate(() => ({

@@ -49,10 +49,10 @@
   "home_cta_experience": "Expérience",
   "home_metric_years_value": "10+",
   "home_metric_years_label": "Années d'expérience",
-  "home_metric_github_value": "13",
+  "home_metric_github_value": "14",
   "home_metric_github_label": "Projets GitHub sélectionnés",
-  "home_metric_packages_value": "2",
-  "home_metric_packages_label": "Bibliothèques npm publiques",
+  "home_metric_packages_value": "3",
+  "home_metric_packages_label": "Bibliothèques publiées",
   "home_metric_courses_value": "15",
   "home_metric_courses_label": "Cours de programmation en ligne",
   "home_focus_label": "Axes de spécialisation",
@@ -89,12 +89,24 @@
     "links": {
       "repository": "Repository",
       "live": "Live",
-      "package": "npm",
-      "package_aria": "Package npm",
+      "package": {
+        "npm": "npm",
+        "npm_aria": "Package npm",
+        "maven-central": "Maven Central",
+        "maven-central_aria": "Artefact sur Maven Central"
+      },
       "documentation": "Doc",
       "coverage": "Coverage"
     },
     "projects": {
+      "enterprise_architecture_rules": {
+        "summary": "Bibliothèque Java réutilisable fondée sur ArchUnit pour vérifier les frontières entre packages, les dépendances, les couches, les modules et les cycles.",
+        "highlights": {
+          "boundaries": "Analyse le bytecode des classes importées pour repérer les sélecteurs de packages obligatoires sans correspondance et les dépendances interdites ou hors liste d’autorisation.",
+          "architecture": "Les règles ArchRule composables vérifient le sens des dépendances entre couches, les API publiques des modules, les dépendances autorisées entre modules, l’indépendance du domaine et les cycles entre groupes de packages ou modules.",
+          "delivery": "Publiée sur Maven Central, avec des tests utilisant le JAR empaqueté, des vérifications de compatibilité Java 21 et 25, une Javadoc et des rapports de couverture publics."
+        }
+      },
       "spring_modulith_order_platform": {
         "summary": "Monolithe modulaire de gestion des commandes avec Spring Boot, Spring Modulith, PostgreSQL et contrats OpenAPI-first, démontrant des frontières vérifiées sans infrastructure distribuée.",
         "highlights": {

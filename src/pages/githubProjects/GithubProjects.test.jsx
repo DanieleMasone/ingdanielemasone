@@ -1,5 +1,5 @@
 import React from "react";
-import {fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import {vi} from "vitest";
 import GithubProjects from "./GithubProjects";
@@ -34,6 +34,7 @@ const UI_HEADLESS_RUNTIME_NPM_URL = "https://www.npmjs.com/package/ui-headless-r
 const UI_HEADLESS_RUNTIME_API_DOCS_URL = "https://danielemasone.github.io/ui-headless-runtime/api/";
 const UI_HEADLESS_RUNTIME_COVERAGE_URL = "https://danielemasone.github.io/ui-headless-runtime/coverage/";
 const EXPECTED_PROJECT_IDS = [
+    "enterprise-architecture-rules",
     "spring-modulith-order-platform",
     "modular-monolith-ecommerce",
     "identity-service",
@@ -55,7 +56,11 @@ const SUPPORTED_RESOURCE_TYPES = new Set([
     "documentation",
     "coverage"
 ]);
-const EXPECTED_PACKAGE_PROJECT_IDS = ["form-schema-runtime", "ui-headless-runtime"];
+const EXPECTED_PACKAGE_REGISTRIES = {
+    "enterprise-architecture-rules": "maven-central",
+    "form-schema-runtime": "npm",
+    "ui-headless-runtime": "npm"
+};
 
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({
@@ -75,8 +80,10 @@ vi.mock("react-i18next", () => ({
                 "github_projects_page.categories.backend": "Backend",
                 "github_projects_page.links.repository": "Repository",
                 "github_projects_page.links.live": "Live",
-                "github_projects_page.links.package": "npm",
-                "github_projects_page.links.package_aria": "npm package",
+                "github_projects_page.links.package.npm": "npm",
+                "github_projects_page.links.package.npm_aria": "npm package",
+                "github_projects_page.links.package.maven-central": "Maven Central",
+                "github_projects_page.links.package.maven-central_aria": "Artifact on Maven Central",
                 "github_projects_page.links.documentation": "Docs",
                 "github_projects_page.links.coverage": "Coverage",
                 "github_projects_page.projects.spring_modulith_order_platform.summary": "Spring Modulith backend summary.",
@@ -238,6 +245,8 @@ describe("GithubProjects", () => {
 
         expect(projectIds).toEqual(EXPECTED_PROJECT_IDS);
         expect(new Set(projectIds).size).toBe(projectIds.length);
+        expect(githubProjects.filter((project) => project.category === "backend")).toHaveLength(6);
+        expect(githubProjects.filter((project) => project.category === "frontend")).toHaveLength(8);
 
         for (const project of githubProjects) {
             expect(project.name.trim()).not.toBe("");
@@ -256,11 +265,46 @@ describe("GithubProjects", () => {
             }
         }
 
-        expect(
-            githubProjects
-                .filter((project) => project.links.some((link) => link.type === "package"))
-                .map((project) => project.id)
-        ).toEqual(EXPECTED_PACKAGE_PROJECT_IDS);
+        const registriesByProject = Object.fromEntries(githubProjects.flatMap((project) =>
+            project.links.filter((link) => link.type === "package")
+                .map((link) => [project.id, link.registry])
+        ));
+        expect(registriesByProject).toEqual(EXPECTED_PACKAGE_REGISTRIES);
+    });
+
+    test("shows Enterprise Architecture Rules first with its resources and includes it in the Backend filter", async () => {
+        vi.spyOn(service, "getGithubProjects").mockResolvedValueOnce(githubProjects);
+        expect(githubProjects[0]).toMatchObject({
+            name: "Enterprise Architecture Rules",
+            category: "backend",
+            year: "2026"
+        });
+        renderGithubProjects();
+
+        const projectName = "Enterprise Architecture Rules";
+        const card = await screen.findByRole("region", {name: projectName});
+        expect(within(card).getAllByRole("link")).toHaveLength(5);
+        const destinations = {
+            "Repository": "https://github.com/DanieleMasone/enterprise-architecture-rules",
+            "Live": "https://danielemasone.github.io/enterprise-architecture-rules/",
+            "Artifact on Maven Central": "https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules",
+            "Docs": "https://danielemasone.github.io/enterprise-architecture-rules/javadoc/",
+            "Coverage": "https://danielemasone.github.io/enterprise-architecture-rules/coverage/"
+        };
+        for (const [label, href] of Object.entries(destinations)) {
+            const link = within(card).getByRole("link", {name: `${label}: ${projectName}`});
+            expect(link).toHaveAttribute("href", href);
+            expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        }
+        expect(within(card).getByText("Maven Central")).toBeVisible();
+        expect(screen.getByText("1–3 of 14 repositories")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", {name: "Backend"}));
+        expect(screen.getByText("1–3 of 6 repositories")).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {name: projectName})).toBeVisible();
+        fireEvent.click(screen.getByRole("button", {name: "Frontend"}));
+        expect(screen.getByText("1–3 of 8 repositories")).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole("heading", {name: projectName})).not.toBeInTheDocument());
     });
 
     test("shows loading while repositories are fetched", () => {
@@ -566,7 +610,10 @@ describe("GithubProjects", () => {
         for (const project of githubProjects) {
             const labels = project.tech.split(", ");
             expect(new Set(labels).size, project.id).toBe(labels.length);
-            if (project.category === "backend") {
+            if (project.id === "enterprise-architecture-rules") {
+                expect(labels).toEqual(expect.arrayContaining(["Java 21", "ArchUnit", "JUnit", "Maven", "Maven Central"]));
+                expect(labels.join(", ")).not.toMatch(/Spring Boot|Spring Modulith|PostgreSQL|Java 25/);
+            } else if (project.category === "backend") {
                 expect(labels.filter((label) => label.startsWith("Spring Boot")), project.id)
                     .toEqual(["Spring Boot 4"]);
                 expect(labels.filter((label) => label.startsWith("PostgreSQL")), project.id)

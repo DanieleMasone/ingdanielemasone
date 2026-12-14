@@ -49,10 +49,10 @@
   "home_cta_experience": "Esperienza",
   "home_metric_years_value": "10+",
   "home_metric_years_label": "Anni di esperienza",
-  "home_metric_github_value": "13",
+  "home_metric_github_value": "14",
   "home_metric_github_label": "Progetti GitHub selezionati",
-  "home_metric_packages_value": "2",
-  "home_metric_packages_label": "Librerie npm pubbliche",
+  "home_metric_packages_value": "3",
+  "home_metric_packages_label": "Librerie pubblicate",
   "home_metric_courses_value": "15",
   "home_metric_courses_label": "Corsi online di programmazione",
   "home_focus_label": "Aree di focus",
@@ -89,12 +89,24 @@
     "links": {
       "repository": "Repository",
       "live": "Live",
-      "package": "npm",
-      "package_aria": "Pacchetto npm",
+      "package": {
+        "npm": "npm",
+        "npm_aria": "Pacchetto npm",
+        "maven-central": "Maven Central",
+        "maven-central_aria": "Artefatto su Maven Central"
+      },
       "documentation": "Doc",
       "coverage": "Coverage"
     },
     "projects": {
+      "enterprise_architecture_rules": {
+        "summary": "Libreria Java riutilizzabile basata su ArchUnit per verificare confini dei package, dipendenze, livelli, moduli e cicli.",
+        "highlights": {
+          "boundaries": "Controlla il bytecode delle classi importate per individuare selettori di package obbligatori senza corrispondenze e dipendenze vietate o non autorizzate.",
+          "architecture": "Le regole ArchRule componibili verificano la direzione delle dipendenze tra livelli, le API pubbliche dei moduli, le dipendenze consentite tra moduli, l’indipendenza del dominio e i cicli tra gruppi di package o moduli.",
+          "delivery": "Distribuita su Maven Central, con test di integrazione del JAR in un progetto consumer, verifiche su Java 21 e 25, Javadoc e report di copertura pubblici."
+        }
+      },
       "spring_modulith_order_platform": {
         "summary": "Monolite modulare per la gestione degli ordini con Spring Boot, Spring Modulith, PostgreSQL e contratti OpenAPI-first, con boundary verificati senza infrastruttura distribuita.",
         "highlights": {

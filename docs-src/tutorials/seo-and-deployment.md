@@ -53,7 +53,7 @@ The obsolete `meta keywords` tag is intentionally omitted; visible content, titl
 
 `SeoHead` applies route metadata at runtime and removes static fallback tags after React mounts, so the document keeps one canonical metadata set.
 
-Home proof points are intentionally evidence-based. Selected GitHub project, public npm package and course counts are checked against the repository datasets by localization contract tests; volatile platform totals such as followers, learners or ratings are not presented as durable Home metrics.
+Localization contract tests check the Home counts for selected GitHub projects, published libraries and courses against the repository datasets. Home proof metrics omit volatile platform totals such as followers, learners and ratings.
 
 ## Structured data ownership
 

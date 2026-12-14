@@ -69,31 +69,31 @@ const expectedHomeMetricLabels = {
     it: [
         "Anni di esperienza",
         "Progetti GitHub selezionati",
-        "Librerie npm pubbliche",
+        "Librerie pubblicate",
         "Corsi online di programmazione"
     ],
     en: [
         "Years of experience",
         "Selected GitHub projects",
-        "Public npm libraries",
+        "Published libraries",
         "Online programming courses"
     ],
     fr: [
         "Années d'expérience",
         "Projets GitHub sélectionnés",
-        "Bibliothèques npm publiques",
+        "Bibliothèques publiées",
         "Cours de programmation en ligne"
     ],
     de: [
         "Jahre Berufserfahrung",
         "Ausgewählte GitHub-Projekte",
-        "Öffentliche npm-Bibliotheken",
+        "Veröffentlichte Bibliotheken",
         "Online-Programmierkurse"
     ],
     es: [
         "Años de experiencia",
         "Proyectos GitHub seleccionados",
-        "Bibliotecas npm públicas",
+        "Bibliotecas publicadas",
         "Cursos online de programación"
     ]
 };
@@ -303,6 +303,16 @@ describe("localized portfolio content", () => {
                 expect(value.trim(), `${localeCode}:${keyPath}`).not.toBe("");
                 expect(value, `${localeCode}:${keyPath}`).not.toBe(keyPath);
             }
+        }
+    });
+
+    test("identifies each package registry in visible and accessible labels across languages", () => {
+        for (const localeCode of localeCodes) {
+            const labels = readLocale(localeCode).github_projects_page.links.package;
+            expect(labels.npm).toBe("npm");
+            expect(labels.npm_aria).toContain("npm");
+            expect(labels["maven-central"]).toBe("Maven Central");
+            expect(labels["maven-central_aria"]).toContain("Maven Central");
         }
     });
 

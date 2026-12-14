@@ -49,10 +49,10 @@
   "home_cta_experience": "Experience",
   "home_metric_years_value": "10+",
   "home_metric_years_label": "Years of experience",
-  "home_metric_github_value": "13",
+  "home_metric_github_value": "14",
   "home_metric_github_label": "Selected GitHub projects",
-  "home_metric_packages_value": "2",
-  "home_metric_packages_label": "Public npm libraries",
+  "home_metric_packages_value": "3",
+  "home_metric_packages_label": "Published libraries",
   "home_metric_courses_value": "15",
   "home_metric_courses_label": "Online programming courses",
   "home_focus_label": "Focus areas",
@@ -89,12 +89,24 @@
     "links": {
       "repository": "Repository",
       "live": "Live",
-      "package": "npm",
-      "package_aria": "npm package",
+      "package": {
+        "npm": "npm",
+        "npm_aria": "npm package",
+        "maven-central": "Maven Central",
+        "maven-central_aria": "Artifact on Maven Central"
+      },
       "documentation": "Docs",
       "coverage": "Coverage"
     },
     "projects": {
+      "enterprise_architecture_rules": {
+        "summary": "Reusable Java library built on ArchUnit to test package boundaries, dependencies, layers, modules, and cycles.",
+        "highlights": {
+          "boundaries": "Checks imported bytecode for required package selectors that match no classes and for forbidden dependencies or dependencies outside an allowlist.",
+          "architecture": "Composable ArchRule policies check layer direction, public module APIs, allowed inter-module dependencies, domain independence, and cycles among package groups or modules.",
+          "delivery": "Published to Maven Central with tests that consume the packaged JAR, Java 21 and 25 compatibility checks, public Javadoc, and coverage reports."
+        }
+      },
       "spring_modulith_order_platform": {
         "summary": "Modular order-management monolith with Spring Boot, Spring Modulith, PostgreSQL and OpenAPI-first contracts, demonstrating enforced module boundaries without distributed infrastructure.",
         "highlights": {

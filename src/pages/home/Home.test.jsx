@@ -16,10 +16,10 @@ vi.mock('react-i18next', () => ({
                 home_cta_experience: 'Experience',
                 home_metric_years_value: '10+',
                 home_metric_years_label: 'Years of experience',
-                home_metric_github_value: '13',
+                home_metric_github_value: '14',
                 home_metric_github_label: 'Selected GitHub projects',
-                home_metric_packages_value: '2',
-                home_metric_packages_label: 'Public npm libraries',
+                home_metric_packages_value: '3',
+                home_metric_packages_label: 'Published libraries',
                 home_metric_courses_value: '15',
                 home_metric_courses_label: 'Online programming courses',
                 home_focus_label: 'Focus areas',
@@ -121,12 +121,12 @@ describe('Home component', () => {
         const metrics = screen.getByTestId('home-metrics');
 
         expect(metrics).toHaveTextContent('10+');
-        expect(metrics).toHaveTextContent('13');
-        expect(metrics).toHaveTextContent('2');
+        expect(metrics).toHaveTextContent('14');
+        expect(metrics).toHaveTextContent('3');
         expect(metrics).toHaveTextContent('15');
         expect(metrics).toHaveTextContent('Years of experience');
         expect(metrics).toHaveTextContent('Selected GitHub projects');
-        expect(metrics).toHaveTextContent('Public npm libraries');
+        expect(metrics).toHaveTextContent('Published libraries');
         expect(metrics).toHaveTextContent('Online programming courses');
     });
 

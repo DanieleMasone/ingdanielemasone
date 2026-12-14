@@ -19,10 +19,49 @@
  *   summaryKey: string,
  *   highlightsKeys: string[],
  *   tech: string,
- *   links: Array<{type: "repository" | "live" | "package" | "documentation" | "coverage", href: string}>
+ *   links: Array<
+ *     {type: "repository" | "live" | "documentation" | "coverage", href: string} |
+ *     {type: "package", registry: "npm" | "maven-central", href: string}
+ *   >
  * }>}
  */
 export const githubProjects = [
+    {
+        id: "enterprise-architecture-rules",
+        name: "Enterprise Architecture Rules",
+        category: "backend",
+        year: "2026",
+        summaryKey: "github_projects_page.projects.enterprise_architecture_rules.summary",
+        highlightsKeys: [
+            "github_projects_page.projects.enterprise_architecture_rules.highlights.boundaries",
+            "github_projects_page.projects.enterprise_architecture_rules.highlights.architecture",
+            "github_projects_page.projects.enterprise_architecture_rules.highlights.delivery"
+        ],
+        tech: "Java 21, ArchUnit, JUnit, Maven, Maven Central, JaCoCo, Javadoc, Python, GPG, CodeQL, GitHub Actions, GitHub Pages",
+        links: [
+            {
+                type: "repository",
+                href: "https://github.com/DanieleMasone/enterprise-architecture-rules"
+            },
+            {
+                type: "live",
+                href: "https://danielemasone.github.io/enterprise-architecture-rules/"
+            },
+            {
+                type: "package",
+                registry: "maven-central",
+                href: "https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules"
+            },
+            {
+                type: "documentation",
+                href: "https://danielemasone.github.io/enterprise-architecture-rules/javadoc/"
+            },
+            {
+                type: "coverage",
+                href: "https://danielemasone.github.io/enterprise-architecture-rules/coverage/"
+            }
+        ]
+    },
     {
         id: "spring-modulith-order-platform",
         name: "Spring Modulith Order Platform",
@@ -263,6 +302,7 @@ export const githubProjects = [
             },
             {
                 type: "package",
+                registry: "npm",
                 href: "https://www.npmjs.com/package/form-schema-runtime"
             },
             {
@@ -298,6 +338,7 @@ export const githubProjects = [
             },
             {
                 type: "package",
+                registry: "npm",
                 href: "https://www.npmjs.com/package/ui-headless-runtime"
             },
             {

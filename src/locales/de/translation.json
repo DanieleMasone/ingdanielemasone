@@ -49,10 +49,10 @@
   "home_cta_experience": "Erfahrung",
   "home_metric_years_value": "10+",
   "home_metric_years_label": "Jahre Berufserfahrung",
-  "home_metric_github_value": "13",
+  "home_metric_github_value": "14",
   "home_metric_github_label": "Ausgewählte GitHub-Projekte",
-  "home_metric_packages_value": "2",
-  "home_metric_packages_label": "Öffentliche npm-Bibliotheken",
+  "home_metric_packages_value": "3",
+  "home_metric_packages_label": "Veröffentlichte Bibliotheken",
   "home_metric_courses_value": "15",
   "home_metric_courses_label": "Online-Programmierkurse",
   "home_focus_label": "Schwerpunkte",
@@ -89,12 +89,24 @@
     "links": {
       "repository": "Repository",
       "live": "Live",
-      "package": "npm",
-      "package_aria": "npm-Paket",
+      "package": {
+        "npm": "npm",
+        "npm_aria": "npm-Paket",
+        "maven-central": "Maven Central",
+        "maven-central_aria": "Artefakt auf Maven Central"
+      },
       "documentation": "Doku",
       "coverage": "Coverage"
     },
     "projects": {
+      "enterprise_architecture_rules": {
+        "summary": "Wiederverwendbare Java-Bibliothek auf Basis von ArchUnit zur Prüfung von Paketgrenzen, Abhängigkeiten, Schichten, Modulen und Zyklen.",
+        "highlights": {
+          "boundaries": "Prüft den Bytecode importierter Klassen auf erforderliche Paketselektoren ohne Treffer und auf verbotene oder nicht freigegebene Abhängigkeiten.",
+          "architecture": "Kombinierbare ArchRule-Regeln prüfen die Abhängigkeitsrichtung zwischen Schichten, öffentliche Modul-APIs, erlaubte Modulabhängigkeiten, die Unabhängigkeit der Domäne sowie Zyklen zwischen Paketgruppen oder Modulen.",
+          "delivery": "Veröffentlicht auf Maven Central, mit Tests gegen das gepackte JAR, Kompatibilitätsprüfungen für Java 21 und 25, öffentlicher Javadoc und Testabdeckungsberichten."
+        }
+      },
       "spring_modulith_order_platform": {
         "summary": "Modularer Monolith für die Auftragsverwaltung mit Spring Boot, Spring Modulith, PostgreSQL und OpenAPI-first-Verträgen, mit geprüften Modulgrenzen ohne verteilte Infrastruktur.",
         "highlights": {

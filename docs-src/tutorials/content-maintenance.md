@@ -47,6 +47,11 @@ Review the labels manually when a repository's stack materially changes. Verify
 them against that repository's manifests and lockfiles, Maven or container
 configuration, and CI or project documentation for tooling in use.
 
+For a published library, use a `package` resource with an explicit `registry`
+of `npm` or `maven-central`. Keep the visible label and accessible name for
+each registry in every locale. The Home published-library metric counts these
+package resources across registries.
+
 Focused tests usually live in `src/pages/githubProjects/GithubProjects.test.jsx`. Update E2E only when browser behavior, pagination, routing or published links change in a deployment-relevant way.
 
 ## Professional projects

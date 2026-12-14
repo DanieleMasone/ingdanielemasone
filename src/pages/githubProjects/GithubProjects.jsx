@@ -122,6 +122,7 @@ function ProjectResourceLink({link, label, accessibleLabel = label, projectName,
  * rest of the portfolio, supports category filtering, exposes external
  * resources with specific accessible names, paginates dense result sets, and
  * uses localized SEO metadata.
+ * Package links declare a registry that selects both localized labels.
  *
  * @component
  * @module pages/githubProjects/GithubProjects
@@ -235,7 +236,8 @@ export default function GithubProjects() {
 
                                             <div className={layoutClasses.resourceLinkGrid}>
                                                 {project.links.map((link, index) => {
-                                                    const labelKey = `github_projects_page.links.${link.type}`;
+                                                    const labelType = link.type === "package" ? `package.${link.registry}` : link.type;
+                                                    const labelKey = `github_projects_page.links.${labelType}`;
                                                     const accessibleLabelKey = `${labelKey}_aria`;
                                                     const label = t(labelKey);
                                                     const accessibleLabel = t(accessibleLabelKey);

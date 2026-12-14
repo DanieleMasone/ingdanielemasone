@@ -49,10 +49,10 @@
   "home_cta_experience": "Experiencia",
   "home_metric_years_value": "10+",
   "home_metric_years_label": "Años de experiencia",
-  "home_metric_github_value": "13",
+  "home_metric_github_value": "14",
   "home_metric_github_label": "Proyectos GitHub seleccionados",
-  "home_metric_packages_value": "2",
-  "home_metric_packages_label": "Bibliotecas npm públicas",
+  "home_metric_packages_value": "3",
+  "home_metric_packages_label": "Bibliotecas publicadas",
   "home_metric_courses_value": "15",
   "home_metric_courses_label": "Cursos online de programación",
   "home_focus_label": "Áreas de enfoque",
@@ -89,12 +89,24 @@
     "links": {
       "repository": "Repository",
       "live": "Live",
-      "package": "npm",
-      "package_aria": "Paquete npm",
+      "package": {
+        "npm": "npm",
+        "npm_aria": "Paquete npm",
+        "maven-central": "Maven Central",
+        "maven-central_aria": "Artefacto en Maven Central"
+      },
       "documentation": "Doc",
       "coverage": "Coverage"
     },
     "projects": {
+      "enterprise_architecture_rules": {
+        "summary": "Biblioteca Java reutilizable basada en ArchUnit para verificar límites entre paquetes, dependencias, capas, módulos y ciclos.",
+        "highlights": {
+          "boundaries": "Analiza el bytecode de las clases importadas para detectar selectores de paquetes obligatorios sin coincidencias y dependencias prohibidas o fuera de la lista permitida.",
+          "architecture": "Las reglas ArchRule combinables comprueban la dirección de las dependencias entre capas, las API públicas de los módulos, las dependencias permitidas entre módulos, la independencia del dominio y los ciclos entre grupos de paquetes o módulos.",
+          "delivery": "Publicada en Maven Central, con pruebas que consumen el JAR empaquetado, comprobaciones de compatibilidad con Java 21 y 25, Javadoc e informes de cobertura públicos."
+        }
+      },
       "spring_modulith_order_platform": {
         "summary": "Monolito modular para gestión de pedidos con Spring Boot, Spring Modulith, PostgreSQL y contratos OpenAPI-first, con límites de módulo verificados sin infraestructura distribuida.",
         "highlights": {
