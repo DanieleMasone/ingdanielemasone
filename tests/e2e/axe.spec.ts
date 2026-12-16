@@ -13,7 +13,7 @@ async function expectNoAxeViolations(page: Page) {
   expect(violations.map(({id}) => id), details).toEqual([]);
 }
 
-test.use({colorScheme: 'light', reducedMotion: 'reduce'});
+test.use({colorScheme: 'light', contextOptions: {reducedMotion: 'reduce'}});
 
 test('Home passes automated WCAG checks in light mode', async ({page}) => {
   await page.goto('./');
@@ -43,13 +43,41 @@ test('mobile navigation and open language options pass automated WCAG checks', a
   await expectNoAxeViolations(page);
 });
 
-test('Courses and Trading CTAs pass automated WCAG checks', async ({page}) => {
-  for (const [route, destination] of [['courses/', 'udemy.com'], ['trading/', 'etoro']]) {
-    await page.goto(route);
-    await expect(page.locator(`main a[rel~="sponsored"][href*="${destination}"]`).first()).toBeVisible();
-    await expectNoAxeViolations(page);
-  }
+test('Courses passes automated WCAG checks', async ({page}) => {
+  await page.goto('courses/');
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
+  await expect(page.getByRole('heading', {level: 1, name: 'I miei corsi online'})).toBeVisible();
+  await expect(page.locator('main a[rel~="sponsored"][href*="udemy.com"]').first()).toBeVisible();
+  await expectNoAxeViolations(page);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`Trading monthly and annual summaries pass automated WCAG checks in ${colorScheme} mode`, async ({page}) => {
+    await page.emulateMedia({colorScheme});
+    await page.goto('trading/');
+    await expect.poll(() => page.locator('html').evaluate(el => el.classList.contains('dark'))).toBe(colorScheme === 'dark');
+    await expect(page.getByRole('heading', {level: 1, name: 'La mia attività di Trading'})).toBeVisible();
+    await expect(page.locator('main a[rel~="sponsored"][href*="etoro"]')).toBeVisible();
+
+    const performance = page.locator('section').filter({
+      has: page.getByRole('heading', {level: 2, name: 'Performance', exact: true}),
+    });
+    const positive = performance.getByText(/^\+\d+,\d{2}%$/).and(page.locator('p')).first();
+    const negative = performance.getByText(/^-\d+,\d{2}%$/).and(page.locator('p')).first();
+
+    await expect(performance.getByRole('img', {name: 'Performance - Vista mensile'})).toBeVisible();
+    await expect(positive).toBeVisible();
+    await expect(negative).toBeVisible();
+    await expect(performance.getByText('N/D', {exact: true}).first()).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await performance.getByRole('button', {name: 'Vista annuale'}).click();
+    await expect(performance.getByRole('img', {name: 'Performance - Vista annuale'})).toBeVisible();
+    await expect(positive).toBeVisible();
+    await expect(negative).toBeVisible();
+    await expectNoAxeViolations(page);
+  });
+}
 
 test('CTA foreground and background reach 4.5:1 across pointer and focus states', async ({page}) => {
   const cdp = await page.context().newCDPSession(page);

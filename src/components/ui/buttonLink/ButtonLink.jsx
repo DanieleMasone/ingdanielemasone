@@ -13,16 +13,13 @@ import {interactiveClasses} from "@/styles/commonClasses";
  * @param {object} props - Component props.
  * @param {string} props.href - Target URL for the link.
  * @param {React.ReactNode} props.children - Content inside the button.
- * @param {"green" | "blue"} props.color - Visual theme color variant.
+ * @param {"green" | "blue"} [props.color="blue"] - Visual theme color variant. Unsupported values also use blue.
  * @param {boolean} [props.sponsored=false] - Qualifies a commercial or incentivized destination for search engines.
  *
  * @returns {React.JSX.Element} External anchor styled as a CTA button.
  */
 export function ButtonLink({href, children, color, sponsored = false}) {
-    const colorClasses = {
-        green: interactiveClasses.linkButtonGreen,
-        blue: interactiveClasses.linkButtonBlue,
-    };
+    const colorClass = color === "green" ? interactiveClasses.linkButtonGreen : interactiveClasses.linkButtonBlue;
 
     return (
         <a
@@ -32,7 +29,7 @@ export function ButtonLink({href, children, color, sponsored = false}) {
             className={clsx(
                 interactiveClasses.linkButtonBase,
                 interactiveClasses.focusRing,
-                colorClasses[color]
+                colorClass
             )}
         >
             {children}

@@ -380,8 +380,8 @@ export function TradingPerformanceChart({
         isValidReturn(value)
             ? value >= 0
                 ? "text-green-700 dark:text-green-400"
-                : "text-red-600 dark:text-red-400"
-            : "text-gray-500 dark:text-gray-400"
+                : "text-red-700 dark:text-red-400"
+            : "text-gray-600 dark:text-gray-400"
     );
 
     const renderReturnValue = (value) => {

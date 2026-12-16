@@ -1,6 +1,7 @@
 import {render, screen} from "@testing-library/react";
 import {describe, test, expect} from "vitest";
 import {ButtonLink} from "./ButtonLink";
+import {interactiveClasses} from "@/styles/commonClasses";
 
 describe("ButtonLink", () => {
     test("renders anchor element with correct href", () => {
@@ -9,6 +10,7 @@ describe("ButtonLink", () => {
         const link = screen.getByRole("link", {name: /click me/i});
         expect(link).toBeInTheDocument();
         expect(link).toHaveAttribute("href", "https://example.com");
+        expect(link).toHaveClass(interactiveClasses.linkButtonGreen);
     });
 
     test("opens link in new tab with noopener noreferrer", () => {
@@ -17,6 +19,7 @@ describe("ButtonLink", () => {
         const link = screen.getByRole("link", {name: /go/i});
         expect(link).toHaveAttribute("target", "_blank");
         expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        expect(link).toHaveClass(interactiveClasses.linkButtonBlue);
     });
 
     test("qualifies sponsored links while preserving new-tab security", () => {
@@ -43,10 +46,8 @@ describe("ButtonLink", () => {
         expect(child).toBeInTheDocument();
     });
 
-    test("uses the base link without a variant background for an unknown color", () => {
-        // @ts-expect-error testing invalid color
-        render(<ButtonLink href="#" color="red">Red</ButtonLink>);
-        const link = screen.getByRole("link", {name: /red/i});
-        expect(link.className).not.toMatch(/(?:^|\s)bg-\S+/);
+    test.each(["red", "toString", undefined])("uses blue for color %s when no supported variant is selected", (color) => {
+        render(<ButtonLink href="#" color={color}>Fallback</ButtonLink>);
+        expect(screen.getByRole("link", {name: "Fallback"})).toHaveClass(interactiveClasses.linkButtonBlue);
     });
 });
