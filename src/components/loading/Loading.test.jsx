@@ -17,16 +17,6 @@ describe("Loading component", () => {
         expect(container).toBeInTheDocument();
     });
 
-    test("renders a full-screen centered container", () => {
-        const {container} = render(<Loading/>);
-        const wrapper = container.firstChild;
-
-        expect(wrapper).toHaveClass("flex");
-        expect(wrapper).toHaveClass("items-center");
-        expect(wrapper).toHaveClass("justify-center");
-        expect(wrapper).toHaveClass("min-h-screen");
-    });
-
     test("renders a spinner element", () => {
         const {container} = render(<Loading/>);
         const spinner = container.querySelector(".animate-spin");

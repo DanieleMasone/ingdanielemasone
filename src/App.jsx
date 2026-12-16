@@ -56,7 +56,7 @@ export default function App() {
                     {t("skip_to_content")}
                 </a>
                 <Header/>
-                <main ref={mainRef} id="main-content" className="flex-grow overflow-auto" tabIndex={-1}>
+                <main ref={mainRef} id="main-content" className="flex flex-grow flex-col overflow-auto" tabIndex={-1}>
                     <Suspense fallback={<Loading/>}>
                         <Routes>
                             <Route path="/" element={<Home/>}/>

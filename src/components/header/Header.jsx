@@ -5,10 +5,10 @@ import {DarkModeToggle} from '../ui/darkModeToggle/DarkModeToggle';
 import {useTranslation} from 'react-i18next';
 import {ChevronDown, Menu, X} from 'lucide-react';
 import {Disclosure} from '@headlessui/react';
-import {AnimatePresence, motion} from "framer-motion";
 import clsx from "clsx";
 import {interactiveClasses} from "@/styles/commonClasses";
 import {siteIdentity} from "@/config/siteIdentity";
+import {useDisclosureDismiss} from "@/hooks/useDisclosureDismiss";
 
 /**
  * Normalizes route paths for active-state comparisons while links keep their
@@ -24,13 +24,11 @@ const getComparablePath = (path) => (path === "/" ? "/" : path.replace(/\/+$/g, 
  *
  * Supports desktop navigation, a mobile menu, active route states, and a
  * portfolio dropdown that closes when the route changes, the user clicks
- * outside the desktop dropdown, presses Escape, or crosses the desktop
- * breakpoint. Escape restores focus to the trigger that owns the dismissed
- * desktop or mobile navigation surface. A breakpoint change also prevents a
- * hidden navigation surface from reopening when the viewport returns to its
- * previous size; when the focused header control becomes hidden, focus moves
- * to the navigation trigger available in the new layout. Accessible names are
- * localized across supported languages.
+ * outside, moves focus elsewhere, presses Escape, or crosses the desktop
+ * breakpoint. Escape returns focus to the disclosure that handled it. On a
+ * breakpoint change, focus moves to the visible navigation trigger when the
+ * previously focused control becomes hidden. The mobile panel scrolls within
+ * the available viewport height.
  *
  * @component
  * @module components/header/Header
@@ -42,13 +40,17 @@ export function Header() {
     const currentPath = getComparablePath(pathname);
     const [menuOpen, setMenuOpen] = useState(false);
     const [portfolioOpen, setPortfolioOpen] = useState(false);
-    const menuOpenRef = useRef(menuOpen);
-    const portfolioOpenRef = useRef(portfolioOpen);
+    const [desktopLayout, setDesktopLayout] = useState(null);
+    const headerRef = useRef(null);
+    const headerFocusRef = useRef(null);
+    const desktopNavigationRef = useRef(null);
     const portfolioRef = useRef(null);
     const portfolioButtonRef = useRef(null);
     const mobileMenuButtonRef = useRef(null);
     const desktopToolbarRef = useRef(null);
     const mobileNavigationRef = useRef(null);
+    const mobileDismiss = useDisclosureDismiss(menuOpen, setMenuOpen, headerRef, mobileMenuButtonRef);
+    const portfolioDismiss = useDisclosureDismiss(portfolioOpen, setPortfolioOpen, portfolioRef, portfolioButtonRef);
 
     const navPortfolio = [
         {to: '/experience/', label: t('experience')},
@@ -62,9 +64,6 @@ export function Header() {
     const isPortfolioRoute = navPortfolio.some((item) => getComparablePath(item.to) === currentPath);
     const mobileMenuLabel = menuOpen ? t("header.close_mobile_menu") : t("header.open_mobile_menu");
 
-    menuOpenRef.current = menuOpen;
-    portfolioOpenRef.current = portfolioOpen;
-
     useEffect(() => {
         setMenuOpen(false);
         setPortfolioOpen(false);
@@ -76,29 +75,23 @@ export function Header() {
 
         let pendingFocusFrame;
         const handleBreakpointChange = ({matches}) => {
-            const focusedElement = document.activeElement;
-            const responsiveSurfaceWasOpen = menuOpenRef.current || portfolioOpenRef.current;
-            const focusWasInResponsiveSurface = focusedElement instanceof HTMLElement
-                && (
-                    mobileMenuButtonRef.current === focusedElement
-                    || mobileNavigationRef.current?.contains(focusedElement)
-                    || portfolioRef.current?.contains(focusedElement)
-                    || desktopToolbarRef.current?.contains(focusedElement)
-                );
+            // The browser can blur a display:none control before notifying matchMedia.
+            const activeElement = document.activeElement;
+            const focusedElement = activeElement === document.body ? headerFocusRef.current : activeElement;
+            const focusWillBeHidden = matches
+                ? mobileMenuButtonRef.current === focusedElement || mobileNavigationRef.current?.contains(focusedElement)
+                : desktopNavigationRef.current?.contains(focusedElement) || desktopToolbarRef.current?.contains(focusedElement);
 
+            setDesktopLayout(matches);
             setMenuOpen(false);
             setPortfolioOpen(false);
 
-            if (responsiveSurfaceWasOpen || focusWasInResponsiveSurface) {
-                if (pendingFocusFrame !== undefined) {
-                    window.cancelAnimationFrame(pendingFocusFrame);
-                }
+            if (pendingFocusFrame !== undefined) window.cancelAnimationFrame(pendingFocusFrame);
+            if (focusWillBeHidden) {
                 pendingFocusFrame = window.requestAnimationFrame(() => {
-                    pendingFocusFrame = window.requestAnimationFrame(() => {
-                        const visibleTrigger = matches ? portfolioButtonRef : mobileMenuButtonRef;
-                        visibleTrigger.current?.focus({preventScroll: true});
-                        pendingFocusFrame = undefined;
-                    });
+                    if (document.activeElement === document.body || document.activeElement === focusedElement) {
+                        (matches ? portfolioButtonRef : mobileMenuButtonRef).current?.focus();
+                    }
                 });
             }
         };
@@ -111,44 +104,12 @@ export function Header() {
         };
     }, []);
 
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (portfolioRef.current && !portfolioRef.current.contains(event.target)) {
-                setPortfolioOpen(false);
-            }
-        };
-
-        if (portfolioOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
+    const closeOnLink = (event, path, setOpen, triggerRef) => {
+        setOpen(false);
+        if (getComparablePath(path) === currentPath && document.activeElement === event.currentTarget) {
+            triggerRef.current?.focus();
         }
-
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, [portfolioOpen]);
-
-    useEffect(() => {
-        const handleEscape = (event) => {
-            if (event.key === "Escape") {
-                if (menuOpen) {
-                    setMenuOpen(false);
-                    mobileMenuButtonRef.current?.focus();
-                }
-                if (portfolioOpen) {
-                    setPortfolioOpen(false);
-                    portfolioButtonRef.current?.focus();
-                }
-            }
-        };
-
-        if (menuOpen || portfolioOpen) {
-            document.addEventListener("keydown", handleEscape);
-        }
-
-        return () => {
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, [menuOpen, portfolioOpen]);
+    };
 
     const getLinkClasses = (path) => {
         const comparablePath = getComparablePath(path);
@@ -161,8 +122,20 @@ export function Header() {
 
     return (
         <header
-            className="bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-200/80 dark:border-gray-800 transition-shadow duration-300">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 md:px-12 md:py-3">
+            ref={headerRef}
+            {...mobileDismiss}
+            onFocus={(event) => {
+                headerFocusRef.current = event.target;
+            }}
+            onBlur={(event) => {
+                mobileDismiss.onBlur(event);
+                if (!event.currentTarget.contains(event.relatedTarget)
+                    && (event.relatedTarget || event.target.getClientRects().length)) {
+                    headerFocusRef.current = null;
+                }
+            }}
+            className="flex max-md:max-h-[85dvh] flex-col bg-white/80 dark:bg-gray-950/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-200/80 dark:border-gray-800 transition-shadow duration-300">
+            <div className="mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:py-3 lg:px-12">
                 <Link
                     to="/"
                     className={clsx(
@@ -175,7 +148,7 @@ export function Header() {
                 </Link>
 
                 {/* Desktop Nav */}
-                <nav className="hidden md:flex items-center space-x-6" aria-label={t("header.main_navigation")}>
+                <nav ref={desktopNavigationRef} className="hidden items-center gap-3 md:flex lg:gap-6" aria-label={t("header.main_navigation")}>
                     <Link
                         to="/"
                         className={clsx(getLinkClasses("/"), "rounded", interactiveClasses.focusRing)}
@@ -185,7 +158,7 @@ export function Header() {
                     </Link>
 
                     {/* Portfolio Dropdown */}
-                    <div className="relative group" ref={portfolioRef}>
+                    <div className="relative" ref={portfolioRef} {...portfolioDismiss}>
                         <button
                             ref={portfolioButtonRef}
                             onClick={() => setPortfolioOpen(!portfolioOpen)}
@@ -202,40 +175,34 @@ export function Header() {
                                 className={`w-4 h-4 transition-transform ${portfolioOpen ? "rotate-180" : ""}`}/>
                         </button>
 
-                        <AnimatePresence>
-                            {portfolioOpen && (
-                                <motion.div
-                                    initial={{opacity: 0, y: -10}}
-                                    animate={{opacity: 1, y: 0}}
-                                    exit={{opacity: 0, y: -10}}
-                                    transition={{duration: 0.2}}
-                                    className="absolute left-0 mt-2 w-52 bg-white dark:bg-gray-800 shadow-lg rounded-lg border dark:border-gray-700 z-50"
-                                    id="desktop-portfolio-menu"
-                                    role="group"
-                                    aria-label={t("header.portfolio_navigation")}
-                                >
-                                    {navPortfolio.map((item) => (
-                                        <Link
-                                            key={item.to}
-                                            to={item.to}
-                                            onClick={() => setPortfolioOpen(false)}
-                                            className={clsx(`block rounded px-4 py-2 text-sm transition hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                                                currentPath === getComparablePath(item.to) ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
-                                            }`, interactiveClasses.focusRingInset)}
-                                            aria-current={getAriaCurrent(item.to)}
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                        {portfolioOpen && (
+                            <div
+                                className="absolute left-0 mt-2 max-h-[max(4rem,calc(100dvh-6rem))] w-52 overflow-y-auto bg-white dark:bg-gray-800 shadow-lg rounded-lg border dark:border-gray-700 z-50"
+                                id="desktop-portfolio-menu"
+                                role="group"
+                                aria-label={t("header.portfolio_navigation")}
+                            >
+                                {navPortfolio.map((item) => (
+                                    <Link
+                                        key={item.to}
+                                        to={item.to}
+                                        onClick={(event) => closeOnLink(event, item.to, setPortfolioOpen, portfolioButtonRef)}
+                                        className={clsx(`block rounded px-4 py-2 text-sm transition hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                            currentPath === getComparablePath(item.to) ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
+                                        }`, interactiveClasses.focusRingInset)}
+                                        aria-current={getAriaCurrent(item.to)}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </nav>
 
                 {/* Desktop Lang + Theme */}
-                <div ref={desktopToolbarRef} className="hidden md:flex items-center space-x-4">
-                    <LanguageSwitcher/>
+                <div ref={desktopToolbarRef} className="hidden shrink-0 items-center gap-2 md:flex lg:gap-4">
+                    <LanguageSwitcher key={`${pathname}-${desktopLayout}`}/>
                     <DarkModeToggle/>
                 </div>
 
@@ -255,83 +222,74 @@ export function Header() {
             </div>
 
             {/* Mobile menu */}
-            <AnimatePresence>
-                {menuOpen && (
-                    <motion.div
-                        ref={mobileNavigationRef}
-                        key="mobile-menu"
-                        data-testid="mobile-menu"
-                        initial={{opacity: 0, y: -16}}
-                        animate={{opacity: 1, y: 0}}
-                        exit={{opacity: 0, y: -16}}
-                        transition={{duration: 0.2}}
-                        className="md:hidden px-4 pt-4 pb-6 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 space-y-4"
-                        id="mobile-navigation"
-                        role="navigation"
-                        aria-label={t("header.mobile_navigation")}
+            <nav
+                ref={mobileNavigationRef}
+                data-testid="mobile-menu"
+                hidden={!menuOpen}
+                className="min-h-0 overflow-y-auto overscroll-contain [scroll-padding-block:0.5rem] md:hidden px-4 pt-4 pb-6 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 space-y-4"
+                id="mobile-navigation"
+                aria-label={t("header.mobile_navigation")}
+            >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                    <Link
+                        to="/"
+                        onClick={(event) => closeOnLink(event, "/", setMenuOpen, mobileMenuButtonRef)}
+                        className={clsx(`rounded text-base font-medium transition ${
+                            currentPath === "/" ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
+                        } hover:text-blue-600 dark:hover:text-blue-400`, interactiveClasses.focusRing)}
+                        aria-current={getAriaCurrent("/")}
                     >
-                        <div className="flex justify-between items-center">
-                            <Link
-                                to="/"
-                                onClick={() => setMenuOpen(false)}
-                                className={clsx(`rounded text-base font-medium transition ${
-                                    currentPath === "/" ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
-                                } hover:text-blue-600 dark:hover:text-blue-400`, interactiveClasses.focusRing)}
-                                aria-current={getAriaCurrent("/")}
-                            >
-                                {t("home")}
-                            </Link>
+                        {t("home")}
+                    </Link>
 
-                            <div className="flex items-center space-x-4">
-                                <LanguageSwitcher/>
-                                <DarkModeToggle/>
-                            </div>
-                        </div>
+                    <div className="flex max-w-full flex-wrap items-start gap-2">
+                        <LanguageSwitcher key={String(menuOpen)}/>
+                        <DarkModeToggle/>
+                    </div>
+                </div>
 
-                        {/* Portfolio mobile dropdown */}
-                        <div className="pt-4">
-                            <Disclosure>
-                                {({open}) => (
-                                    <>
-                                        <Disclosure.Button
-                                            className={clsx(
-                                                `flex w-full items-center justify-between rounded py-2 text-base font-medium transition hover:text-blue-600 dark:hover:text-blue-400 ${
-                                                    isPortfolioRoute ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
-                                                }`,
-                                                interactiveClasses.focusRing
-                                            )}
+                {/* Portfolio mobile dropdown */}
+                <div className="pt-4">
+                    {menuOpen && <Disclosure>
+                        {({open}) => (
+                            <>
+                                <Disclosure.Button
+                                    className={clsx(
+                                        `flex w-full items-center justify-between rounded py-2 text-base font-medium transition hover:text-blue-600 dark:hover:text-blue-400 ${
+                                            isPortfolioRoute ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
+                                        }`,
+                                        interactiveClasses.focusRing
+                                    )}
+                                >
+                                    <span>{t("portfolio")}</span>
+                                    <ChevronDown
+                                        aria-hidden="true"
+                                        className={`w-5 h-5 transition-transform ${open ? "rotate-180" : ""}`}/>
+                                </Disclosure.Button>
+                                <Disclosure.Panel
+                                    className="pl-4 space-y-1"
+                                    role="group"
+                                    aria-label={t("header.portfolio_navigation")}
+                                >
+                                    {navPortfolio.map((item) => (
+                                        <Link
+                                            key={item.to}
+                                            to={item.to}
+                                            onClick={(event) => closeOnLink(event, item.to, setMenuOpen, mobileMenuButtonRef)}
+                                            className={clsx(`block rounded py-1.5 text-sm font-normal transition ${
+                                                currentPath === getComparablePath(item.to) ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
+                                            } hover:text-blue-600 dark:hover:text-blue-400`, interactiveClasses.focusRing)}
+                                            aria-current={getAriaCurrent(item.to)}
                                         >
-                                            <span>{t("portfolio")}</span>
-                                            <ChevronDown
-                                                aria-hidden="true"
-                                                className={`w-5 h-5 transition-transform ${open ? "rotate-180" : ""}`}/>
-                                        </Disclosure.Button>
-                                        <Disclosure.Panel
-                                            className="pl-4 space-y-1"
-                                            role="group"
-                                            aria-label={t("header.portfolio_navigation")}
-                                        >
-                                            {navPortfolio.map((item) => (
-                                                <Link
-                                                    key={item.to}
-                                                    to={item.to}
-                                                    onClick={() => setMenuOpen(false)}
-                                                    className={clsx(`block rounded py-1 text-sm font-normal transition ${
-                                                        currentPath === getComparablePath(item.to) ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-900 dark:text-white"
-                                                    } hover:text-blue-600 dark:hover:text-blue-400`, interactiveClasses.focusRing)}
-                                                    aria-current={getAriaCurrent(item.to)}
-                                                >
-                                                    {item.label}
-                                                </Link>
-                                            ))}
-                                        </Disclosure.Panel>
-                                    </>
-                                )}
-                            </Disclosure>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                            {item.label}
+                                        </Link>
+                                    ))}
+                                </Disclosure.Panel>
+                            </>
+                        )}
+                    </Disclosure>}
+                </div>
+            </nav>
         </header>
     );
 }

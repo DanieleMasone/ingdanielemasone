@@ -10,6 +10,7 @@ const monthlyReturns = [
     1.87, -0.41, -1.84, 0.93, 5.78, 4.38, 1.51, 1.48, 3.43, 2.75, -0.03, 1.20,
     2.24, null, null, null, null, null, null, null, null, null, null, null
 ];
+const mockI18n = {language: 'it'};
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -56,12 +57,12 @@ vi.mock('react-i18next', () => ({
 
             return map[key] || key;
         },
-        i18n: {changeLanguage: () => Promise.resolve()},
+        i18n: mockI18n,
     }),
 }));
 
 vi.mock('react-chartjs-2', () => ({
-    Chart: ({type, data, options, role, 'aria-label': ariaLabel, 'aria-describedby': ariaDescribedBy}) => (
+    Chart: ({type, data, options, role, 'aria-label': ariaLabel, 'aria-details': ariaDetails}) => (
         <div
             data-testid="mock-chart"
             data-type={type}
@@ -75,16 +76,20 @@ vi.mock('react-chartjs-2', () => ({
             data-legend-label-padding={options.plugins.legend.labels.padding}
             role={role}
             aria-label={ariaLabel}
-            aria-describedby={ariaDescribedBy}
+            aria-details={ariaDetails}
         />
     )
 }));
 
 describe('TradingPerformanceChart', () => {
+    let rerenderChart;
+
     beforeEach(() => {
+        mockI18n.language = 'it';
         Object.defineProperty(window, 'innerWidth', {writable: true, configurable: true, value: 1024});
         vi.spyOn(document.documentElement.classList, 'contains').mockImplementation(cls => cls === 'dark');
-        render(<TradingPerformanceChart startYear={2022} monthlyReturns={monthlyReturns}/>);
+        const {rerender} = render(<TradingPerformanceChart startYear={2022} monthlyReturns={monthlyReturns}/>);
+        rerenderChart = () => rerender(<TradingPerformanceChart startYear={2022} monthlyReturns={monthlyReturns}/>);
     });
 
     afterEach(() => {
@@ -160,18 +165,42 @@ describe('TradingPerformanceChart', () => {
     });
 
     test('provides a screen-reader table as the non-canvas chart alternative', () => {
-        const summary = document.getElementById('trading-performance-chart-summary');
+        render(<TradingPerformanceChart/>);
+        const charts = screen.getAllByRole('img');
+        const tables = screen.getAllByRole('table');
 
-        expect(summary).toHaveClass('sr-only');
-        expect(screen.getByTestId('mock-chart')).toHaveAttribute('aria-describedby', 'trading-performance-chart-summary');
-        expect(within(summary).getByRole('table')).toBeInTheDocument();
-        expect(within(summary).getByRole('columnheader', {name: /period/i})).toBeInTheDocument();
+        expect(new Set(tables.map(table => table.id)).size).toBe(2);
+        charts.forEach((chart, index) => {
+            const table = tables[index];
+            expect(chart).toHaveAttribute('aria-details', table.id);
+            expect(table.parentElement).toHaveClass('sr-only');
+            expect(within(table).getByRole('columnheader', {name: /period/i})).toBeInTheDocument();
+        });
     });
 
     test('renders monthly summary values and compact accessible missing-data labels', () => {
         expect(screen.getAllByText('+2,24%').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('N/A').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('N/A')).toHaveLength(11);
         expect(screen.getAllByLabelText('No data').length).toBeGreaterThan(0);
+    });
+
+    test('updates displayed and cumulative returns when the locale changes', () => {
+        const februaryReturns = () => {
+            const table = screen.getByRole('table');
+            const row = within(table).getByRole('rowheader', {name: 'Feb 2022'}).closest('tr');
+            return within(row).getAllByRole('cell').map(cell => cell.textContent);
+        };
+
+        expect(februaryReturns()).toEqual(['-1,38%', '-4,91%']);
+
+        mockI18n.language = 'en';
+        rerenderChart();
+        expect(februaryReturns()).toEqual(['-1.38%', '-4.91%']);
+        expect(screen.getByText('+2.24%', {selector: 'p'})).toBeInTheDocument();
+
+        mockI18n.language = 'fr';
+        rerenderChart();
+        expect(februaryReturns()).toEqual(['-1,38\u00a0%', '-4,91\u00a0%']);
     });
 
     test('renders annual summary when annual view is selected', () => {

@@ -1,6 +1,7 @@
 import i18n from "i18next";
 import {initReactI18next} from "react-i18next/initReactI18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import {supportedLanguages, supportedLanguageMap} from "../config/languages";
 
 import en from "../locales/en/translation.json";
 import it from "../locales/it/translation.json";
@@ -9,7 +10,6 @@ import de from "../locales/de/translation.json";
 import es from "../locales/es/translation.json";
 
 const DEFAULT_LANGUAGE = "it";
-const SUPPORTED_LANGUAGES = new Set(["it", "en", "fr", "de", "es"]);
 
 /**
  * Resolves the initial locale from the persisted first-party preference.
@@ -24,7 +24,7 @@ export const resolveInitialLanguage = (storage) => {
     try {
         const preferenceStorage = storage === undefined ? globalThis.localStorage : storage;
         const storedLanguage = preferenceStorage?.getItem("i18nextLng")?.split("-")[0];
-        return SUPPORTED_LANGUAGES.has(storedLanguage) ? storedLanguage : DEFAULT_LANGUAGE;
+        return Object.hasOwn(supportedLanguageMap, storedLanguage) ? storedLanguage : DEFAULT_LANGUAGE;
     } catch {
         return DEFAULT_LANGUAGE;
     }
@@ -59,6 +59,7 @@ i18n
     .use(LanguageDetector)
     .init({
         lng: resolveInitialLanguage(),
+        supportedLngs: supportedLanguages.map(({code}) => code),
         fallbackLng: "en",
         interpolation: {
             escapeValue: false,

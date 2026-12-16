@@ -54,7 +54,7 @@ function getInitialDarkMode() {
  * It uses a saved preference before the operating-system colour scheme, writes
  * browser storage only after an explicit toggle action, updates the root
  * `dark` class, synchronizes the desktop and mobile toggle instances, and
- * exposes the current pressed state to assistive technologies.
+ * exposes the current pressed state with a stable accessible name.
  *
  * @component
  * @module components/ui/darkModeToggle/DarkModeToggle
@@ -63,7 +63,7 @@ function getInitialDarkMode() {
 export function DarkModeToggle() {
     const {t} = useTranslation();
     const [darkMode, setDarkMode] = useState(getInitialDarkMode);
-    const buttonLabel = darkMode ? t("theme_toggle.switch_to_light") : t("theme_toggle.switch_to_dark");
+    const buttonLabel = t("theme_toggle.dark_mode");
 
     useEffect(() => {
         const root = window.document.documentElement;

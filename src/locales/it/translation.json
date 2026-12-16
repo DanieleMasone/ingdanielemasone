@@ -31,8 +31,7 @@
     "current_language": "Lingua corrente"
   },
   "theme_toggle": {
-    "switch_to_dark": "Passa alla modalità scura",
-    "switch_to_light": "Passa alla modalità chiara"
+    "dark_mode": "Modalità scura"
   },
   "footer_copyright": "© {{year}} {{name}}. Tutti i diritti riservati.",
   "footer_social_navigation": "Link social",

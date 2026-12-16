@@ -82,3 +82,23 @@ test('footer resources preserve the Pages base path and social icons are decorat
   await expect(socialLinks).toHaveCount(6);
   await expect(socialNavigation.locator('svg[aria-hidden="true"]')).toHaveCount(6);
 });
+
+test('a lazy route fallback fits between the header and footer', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 650});
+  let releaseRoute!: () => void;
+  const pendingRoute = new Promise<void>(resolve => { releaseRoute = resolve; });
+  await page.route(/\/assets\/Courses-[^/]+\.js$/, async route => {
+    await pendingRoute;
+    await route.continue();
+  });
+  try {
+    await page.goto('courses/', {waitUntil: 'domcontentloaded'});
+    const loading = page.getByRole('main').getByRole('status');
+    await expect(loading).toBeVisible();
+    await expect(loading).toBeInViewport({ratio: 0.99});
+    await expect(page.getByRole('contentinfo')).toBeInViewport({ratio: 0.99});
+  } finally {
+    releaseRoute();
+  }
+  await expect(page.getByRole('heading', {name: 'I miei corsi online'})).toBeVisible();
+});

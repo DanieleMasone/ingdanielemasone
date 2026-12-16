@@ -72,7 +72,7 @@ export default function Trading() {
                         <ButtonLink href="https://etoro.tw/44k4LJg" color="blue" sponsored>
                             {t("trading_signup")}
                         </ButtonLink>
-                        <p className="max-w-sm text-center text-xs leading-5 text-gray-600 dark:text-gray-400 lg:text-right">
+                        <p className="max-w-sm text-center text-xs leading-5 text-gray-600 [overflow-wrap:anywhere] dark:text-gray-400 sm:min-w-[min(100%,12rem)] sm:flex-1 lg:text-right">
                             {t("trading_referral_disclosure")}
                         </p>
                     </div>

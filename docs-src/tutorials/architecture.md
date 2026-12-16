@@ -38,6 +38,8 @@ Shared UI primitives live in `src/components`. Examples include:
 
 Page-specific card structures remain inside their route pages when extracting them would add indirection without real reuse.
 
+The header and language switcher share pointer and focus dismissal. Escape is handled by the innermost open disclosure containing focus. The mobile navigation scrolls within the viewport, and its theme button stays synchronized with the desktop button while hidden. The document scrollport reserves room for the sticky header. Loading and error states use the main landmark's available space. Exiting pagination cards are inert during their animation. Reduced motion skips the pagination transition.
+
 ## Data boundary
 
 Static datasets live in `src/mock`. The service boundary in `src/services/portfolioService.jsx` returns promises to mimic asynchronous loading without coupling route pages to future transport details. One private latency helper owns the shared simulated delay used by all domain-specific loaders; tests use fake timers and assert the asynchronous boundary without treating the exact delay duration as a public contract.

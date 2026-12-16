@@ -6,8 +6,7 @@ import {DarkModeToggle} from "./DarkModeToggle";
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({
         t: (key) => ({
-            "theme_toggle.switch_to_dark": "Switch to dark mode",
-            "theme_toggle.switch_to_light": "Switch to light mode",
+            "theme_toggle.dark_mode": "Dark mode",
         }[key] || key),
     }),
 }));
@@ -35,9 +34,9 @@ describe("DarkModeToggle component", () => {
         localStorage.setItem("theme", "dark");
         render(<DarkModeToggle/>);
         const button = screen.getByRole("button");
-        expect(button).toHaveAccessibleName("Switch to light mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "true");
-        expect(button).toHaveAttribute("title", "Switch to light mode");
+        expect(button).toHaveAttribute("title", "Dark mode");
         expect(document.documentElement).toHaveClass("dark");
     });
 
@@ -45,9 +44,9 @@ describe("DarkModeToggle component", () => {
         localStorage.setItem("theme", "light");
         render(<DarkModeToggle/>);
         const button = screen.getByRole("button");
-        expect(button).toHaveAccessibleName("Switch to dark mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "false");
-        expect(button).toHaveAttribute("title", "Switch to dark mode");
+        expect(button).toHaveAttribute("title", "Dark mode");
         expect(document.documentElement).not.toHaveClass("dark");
     });
 
@@ -57,10 +56,25 @@ describe("DarkModeToggle component", () => {
         render(<DarkModeToggle/>);
 
         const button = screen.getByRole("button");
-        expect(button).toHaveAccessibleName("Switch to light mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "true");
         expect(document.documentElement).toHaveClass("dark");
         expect(localStorage.getItem("theme")).toBeNull();
+    });
+
+    it("uses the system preference when reading storage is blocked", () => {
+        setPreferredColorScheme(true);
+        const getItem = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new DOMException("Storage unavailable", "SecurityError");
+        });
+
+        try {
+            render(<DarkModeToggle/>);
+            expect(screen.getByRole("button", {name: "Dark mode"})).toHaveAttribute("aria-pressed", "true");
+            expect(document.documentElement).toHaveClass("dark");
+        } finally {
+            getItem.mockRestore();
+        }
     });
 
     it("keeps the stored preference ahead of the system preference", () => {
@@ -70,7 +84,7 @@ describe("DarkModeToggle component", () => {
         render(<DarkModeToggle/>);
 
         const button = screen.getByRole("button");
-        expect(button).toHaveAccessibleName("Switch to dark mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "false");
         expect(document.documentElement).not.toHaveClass("dark");
     });
@@ -80,32 +94,19 @@ describe("DarkModeToggle component", () => {
         const button = screen.getByRole("button");
 
         expect(document.documentElement).not.toHaveClass("dark");
-        expect(button).toHaveAccessibleName("Switch to dark mode");
+        expect(button).toHaveAccessibleName("Dark mode");
 
         fireEvent.click(button);
         expect(document.documentElement).toHaveClass("dark");
-        expect(button).toHaveAccessibleName("Switch to light mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "true");
         expect(localStorage.getItem("theme")).toBe("dark");
 
         fireEvent.click(button);
         expect(document.documentElement).not.toHaveClass("dark");
-        expect(button).toHaveAccessibleName("Switch to dark mode");
+        expect(button).toHaveAccessibleName("Dark mode");
         expect(button).toHaveAttribute("aria-pressed", "false");
         expect(localStorage.getItem("theme")).toBe("light");
-    });
-
-    it("toggles aria-label and icon correctly", () => {
-        render(<DarkModeToggle/>);
-        const button = screen.getByRole("button");
-
-        expect(button).toHaveAttribute("aria-label", "Switch to dark mode");
-
-        fireEvent.click(button);
-        expect(button).toHaveAttribute("aria-label", "Switch to light mode");
-
-        fireEvent.click(button);
-        expect(button).toHaveAttribute("aria-label", "Switch to dark mode");
     });
 
     it("keeps multiple responsive toggle instances synchronized", () => {
@@ -120,15 +121,16 @@ describe("DarkModeToggle component", () => {
         fireEvent.click(mobileToggle);
 
         expect(document.documentElement).toHaveClass("dark");
-        expect(desktopToggle).toHaveAccessibleName("Switch to light mode");
+        expect(desktopToggle).toHaveAccessibleName("Dark mode");
         expect(desktopToggle).toHaveAttribute("aria-pressed", "true");
-        expect(mobileToggle).toHaveAccessibleName("Switch to light mode");
+        expect(mobileToggle).toHaveAccessibleName("Dark mode");
+        expect(mobileToggle).toHaveAttribute("aria-pressed", "true");
 
         fireEvent.click(desktopToggle);
 
         expect(document.documentElement).not.toHaveClass("dark");
-        expect(desktopToggle).toHaveAccessibleName("Switch to dark mode");
-        expect(mobileToggle).toHaveAccessibleName("Switch to dark mode");
+        expect(desktopToggle).toHaveAccessibleName("Dark mode");
+        expect(mobileToggle).toHaveAccessibleName("Dark mode");
         expect(mobileToggle).toHaveAttribute("aria-pressed", "false");
     });
 });

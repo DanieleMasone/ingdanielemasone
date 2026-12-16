@@ -31,8 +31,7 @@
     "current_language": "Aktuelle Sprache"
   },
   "theme_toggle": {
-    "switch_to_dark": "Zum dunklen Modus wechseln",
-    "switch_to_light": "Zum hellen Modus wechseln"
+    "dark_mode": "Dunkelmodus"
   },
   "footer_copyright": "© {{year}} {{name}}. Alle Rechte vorbehalten.",
   "footer_social_navigation": "Social-Links",

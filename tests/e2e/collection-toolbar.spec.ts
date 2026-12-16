@@ -37,6 +37,30 @@ test('collection pagination keeps keyboard focus and announces changed ranges', 
   await expect(nextButton).toBeFocused();
 });
 
+test('outgoing repository links become inert during the pagination animation', async ({page}) => {
+  await page.goto('github-projects/');
+  const outgoingLink = page.getByRole('region', {name: 'Enterprise Architecture Rules'}).getByRole('link').first();
+  await expect(outgoingLink).toBeVisible();
+  const next = page.getByRole('button', {name: 'Successivo'});
+  const becameInert = await outgoingLink.evaluate(async (link, nextButton) => {
+    if (!(nextButton instanceof HTMLButtonElement)) throw new Error('Expected the next page button');
+    const outcome = new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (link.closest('[inert]') || !link.isConnected) {
+          observer.disconnect();
+          resolve(link.isConnected);
+        }
+      });
+      observer.observe(document.querySelector('main')!, {subtree: true, attributes: true, childList: true});
+    });
+
+    nextButton.click();
+    return await outcome;
+  }, await next.elementHandle());
+  expect(becameInert).toBe(true);
+  await expect(page.getByTestId('collection-summary')).toHaveText(/4–6 di \d+ repository/);
+});
+
 test.describe('mobile collection toolbar', () => {
   test.use({viewport: {width: 390, height: 844}, isMobile: true});
 

@@ -152,6 +152,8 @@ vi.mock("framer-motion", () => ({
         ),
     },
     AnimatePresence: ({children}) => <>{children}</>,
+    useIsPresent: () => true,
+    useReducedMotion: () => false,
 }));
 
 vi.mock("@/components/loading/Loading", () => ({

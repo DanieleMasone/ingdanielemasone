@@ -101,7 +101,7 @@ CI runs `npm run test:e2e:run` after the production build so Playwright checks t
 
 Do not add Playwright tests for every static card. Prefer semantic selectors such as roles, headings, labels, landmarks, metadata and URLs.
 
-Axe scans the desktop Home in light mode, GitHub Projects in dark mode, and the open mobile navigation. The scans run in the existing Chromium quality job on pull requests, pushes to main, and manual runs. A violation fails E2E and blocks artifact upload. After building, run `npm run test:e2e:run -- tests/e2e/axe.spec.ts` to reproduce locally. Use the rule link, selector, and failure summary to investigate. Review scan behavior when manually updating Axe. The supported WCAG 2.2 A/AA rules cover only automatically detectable issues in the sampled states. Keep the keyboard and reflow checks and manually review interactions.
+Axe scans the desktop Home in light mode, GitHub Projects in dark mode, mobile navigation with language options open, and the Courses and Trading pages. The CTA contrast test also reads computed foreground and background colors in both themes across default, hover, active and keyboard-focus states. The scans run in the existing Chromium quality job on pull requests, pushes to main, and manual runs. A violation fails E2E and blocks artifact upload. After building, run `npm run test:e2e:run -- tests/e2e/axe.spec.ts` to reproduce locally. Use the rule link, selector, and failure summary to investigate. Review scan behavior when manually updating Axe. The supported WCAG 2.2 A/AA rules cover only automatically detectable issues in the sampled states. Keep the keyboard and reflow checks and manually review interactions.
 
 ## Coverage
 

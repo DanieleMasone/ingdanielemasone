@@ -1,4 +1,4 @@
-import {AnimatePresence, motion} from "framer-motion";
+import {AnimatePresence, motion, useIsPresent, useReducedMotion} from "framer-motion";
 import clsx from "clsx";
 import {layoutClasses} from "@/styles/commonClasses";
 
@@ -9,12 +9,33 @@ const COLS = {
     4: "grid-cols-1 md:grid-cols-2 xl:grid-cols-4",
 };
 
+function GridPage({children, className}) {
+    const isPresent = useIsPresent();
+    const reduceMotion = useReducedMotion();
+
+    return (
+        <motion.div
+            initial={reduceMotion ? false : {opacity: 0, scale: 0.96}}
+            animate={{opacity: 1, scale: 1}}
+            exit={reduceMotion ? undefined : {opacity: 0, scale: 0.96}}
+            transition={{duration: 0.3, ease: "easeOut"}}
+            layout={!reduceMotion}
+            inert={!isPresent}
+            className={className}
+        >
+            {children}
+        </motion.div>
+    );
+}
+
 /**
  * Responsive grid wrapper for paginated portfolio sections.
  *
  * Uses Framer Motion to animate page changes while keeping the column layout
  * consistent across route-level cards. Spacing is centralized in commonClasses
- * to keep paginated pages compact on mobile and desktop. The grid remains a
+ * to keep paginated pages compact on mobile and desktop. Outgoing cards are
+ * inert as soon as the current page changes. Reduced motion skips the
+ * entry and exit. The grid remains a
  * visual layout only, avoiding ARIA grid semantics because children are not
  * interactive grid cells.
  *
@@ -40,17 +61,9 @@ export function PageGrid({
     return (
         <div className={clsx(layoutClasses.pageGridWrapper, className)} {...rest}>
             <AnimatePresence mode="wait">
-                <motion.div
-                    key={`page-${page}`}
-                    initial={{opacity: 0, scale: 0.96}}
-                    animate={{opacity: 1, scale: 1}}
-                    exit={{opacity: 0, scale: 0.96}}
-                    transition={{duration: 0.3, ease: "easeOut"}}
-                    layout
-                    className={clsx(layoutClasses.pageGrid, colClass)}
-                >
+                <GridPage key={`page-${page}`} className={clsx(layoutClasses.pageGrid, colClass)}>
                     {children}
-                </motion.div>
+                </GridPage>
             </AnimatePresence>
         </div>
     );

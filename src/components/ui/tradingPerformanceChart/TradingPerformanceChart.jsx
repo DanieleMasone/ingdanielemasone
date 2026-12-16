@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useId, useMemo, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Chart} from 'react-chartjs-2';
 import {
@@ -29,21 +29,20 @@ ChartJS.register(
     BarController
 );
 
-const CHART_SUMMARY_ID = "trading-performance-chart-summary";
-
 const isValidReturn = (value) => Number.isFinite(value);
 
 /**
  * Formats a return value with sign and percentage symbol.
  *
  * @param {number|null|undefined} value - Return value in percent.
+ * @param {Intl.NumberFormat} formatter - Localized percent formatter.
  * @param {string} noDataLabel - Compact localized fallback for missing values.
  * @returns {string} Localized display value.
  */
-const formatReturn = (value, noDataLabel) => {
+const formatReturn = (value, formatter, noDataLabel) => {
     if (!isValidReturn(value)) return noDataLabel;
 
-    return `${value > 0 ? "+" : ""}${value.toFixed(2).replace(".", ",")}%`;
+    return `${value > 0 ? "+" : ""}${formatter.format(value === 0 ? 0 : value / 100)}`;
 };
 
 /**
@@ -85,9 +84,10 @@ const getCumulativeReturns = (returns) => {
  *
  * It combines a cumulative line chart with monthly or annual return bars, adapts
  * chart colors to the current light/dark theme, exposes the chart canvas with an
- * accessible image label, provides a visually hidden data table for assistive
- * technologies, and renders a localized summary of returns below the chart. Missing
- * values use compact visible labels and extended assistive labels. The legend uses
+ * accessible image label, and links it to a visually hidden data table. The
+ * tooltip, table and summary cards share a percent formatter for the active
+ * locale. Missing values use compact visible labels and extended assistive
+ * labels. The legend uses
  * filled markers, keeps cumulative returns blue to distinguish them from positive
  * and negative bars, and moves below the chart on small screens to preserve readable
  * axis spacing.
@@ -113,7 +113,14 @@ export function TradingPerformanceChart({
                                             startYear = 2022,
                                             monthlyReturns = Array(12).fill(0)
                                         }) {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
+    const tableId = useId();
+    const locale = i18n.resolvedLanguage || i18n.language;
+    const returnFormatter = useMemo(() => new Intl.NumberFormat(locale, {
+        style: "percent",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }), [locale]);
     const [isDark, setIsDark] = useState(() =>
         typeof document !== "undefined" && document.documentElement.classList.contains('dark')
     );
@@ -278,6 +285,7 @@ export function TradingPerformanceChart({
     }), [chartColors, chartLabels, cumulative, isMonthly, negative, positive, t, windowWidth]);
 
     const options = useMemo(() => ({
+        locale,
         responsive: true,
         maintainAspectRatio: false,
         layout: {
@@ -300,7 +308,7 @@ export function TradingPerformanceChart({
                 },
                 ticks: {
                     color: isDark ? '#ddd' : '#333',
-                    callback: (value) => `${value}%`,
+                    callback: (value) => `${Number(value).toLocaleString(locale)}%`,
                 },
                 grid: {
                     color: isDark ? '#444' : '#ddd',
@@ -342,12 +350,12 @@ export function TradingPerformanceChart({
                     label: (context) => {
                         if (!isValidReturn(context.raw)) return null;
 
-                        return `${context.dataset.label}: ${formatReturn(context.raw, noDataLabel)}`;
+                        return `${context.dataset.label}: ${formatReturn(context.raw, returnFormatter, noDataLabel)}`;
                     },
                 },
             },
         },
-    }), [isDark, noDataLabel, t, windowWidth]);
+    }), [isDark, locale, noDataLabel, returnFormatter, t, windowWidth]);
 
     const yearStartIndexes = useMemo(() =>
             Object.fromEntries(availableYears.map((year) => [year, (year - startYear) * 12])),
@@ -377,7 +385,7 @@ export function TradingPerformanceChart({
     );
 
     const renderReturnValue = (value) => {
-        const label = formatReturn(value, noDataLabel);
+        const label = formatReturn(value, returnFormatter, noDataLabel);
 
         if (isValidReturn(value)) return label;
 
@@ -404,14 +412,14 @@ export function TradingPerformanceChart({
                         ))}
                     </div>
 
-                    <div className="p-4 sm:pt-0">
-                        <div className="hidden grid-cols-4 gap-3 sm:grid lg:grid-cols-6">
+                    <div className="overflow-x-auto p-4 sm:overflow-visible sm:pt-0">
+                        <div className="flex gap-4 p-2 sm:grid sm:grid-cols-4 sm:gap-3 sm:p-0 lg:grid-cols-6">
                             {selectedYearReturns.map((value, index) => {
                                 const monthLabel = months[index] || `M${index + 1}`;
 
                                 return (
-                                    <div key={monthLabel} className={getReturnCardClass(value)}>
-                                        <p className="mb-1 text-center text-sm font-bold text-gray-900 dark:text-gray-100">
+                                    <div key={monthLabel} className={clsx(getReturnCardClass(value), "w-36 shrink-0 sm:min-w-0 sm:w-auto")}>
+                                        <p className="mb-1 break-words text-center text-sm font-bold text-gray-900 dark:text-gray-100">
                                             {monthLabel}
                                         </p>
                                         <p className={clsx(getReturnTextClass(value), "break-words text-xs")}>
@@ -423,29 +431,6 @@ export function TradingPerformanceChart({
                                     </div>
                                 );
                             })}
-                        </div>
-
-                        <div className="overflow-x-auto overflow-y-hidden sm:hidden">
-                            <div className="flex flex-nowrap gap-4 p-2">
-                                {selectedYearReturns.map((value, index) => {
-                                    const monthLabel = months[index] || `M${index + 1}`;
-
-                                    return (
-                                        <div key={monthLabel}
-                                             className={clsx(getReturnCardClass(value), "w-36 shrink-0")}>
-                                            <p className="mb-1 text-center text-sm font-bold text-gray-900 dark:text-gray-100">
-                                                {monthLabel}
-                                            </p>
-                                            <p className={clsx(getReturnTextClass(value), "text-xs")}>
-                                                {t("performance_return_label")}
-                                            </p>
-                                            <p className={clsx(getReturnTextClass(value), "mt-1 break-words text-sm font-bold")}>
-                                                {renderReturnValue(value)}
-                                            </p>
-                                        </div>
-                                    );
-                                })}
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -504,9 +489,8 @@ export function TradingPerformanceChart({
                 </div>
             </header>
 
-            <div className={layoutClasses.screenReaderOnly} id={CHART_SUMMARY_ID}>
-                <p>{chartAriaLabel}</p>
-                <table>
+            <div className={layoutClasses.screenReaderOnly}>
+                <table id={tableId}>
                     <caption>{chartAriaLabel}</caption>
                     <thead>
                     <tr>
@@ -519,8 +503,8 @@ export function TradingPerformanceChart({
                     {chartRows.map((row) => (
                         <tr key={row.label}>
                             <th scope="row">{row.label}</th>
-                            <td>{formatReturn(row.returnValue, noDataAccessibleLabel)}</td>
-                            <td>{formatReturn(row.cumulativeValue, noDataAccessibleLabel)}</td>
+                            <td>{formatReturn(row.returnValue, returnFormatter, noDataAccessibleLabel)}</td>
+                            <td>{formatReturn(row.cumulativeValue, returnFormatter, noDataAccessibleLabel)}</td>
                         </tr>
                     ))}
                     </tbody>
@@ -535,7 +519,7 @@ export function TradingPerformanceChart({
                     datasetIdKey="id"
                     role="img"
                     aria-label={chartAriaLabel}
-                    aria-describedby={CHART_SUMMARY_ID}
+                    aria-details={tableId}
                 />
             </div>
 

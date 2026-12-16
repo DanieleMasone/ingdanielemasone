@@ -1,5 +1,5 @@
 /**
- * Supported language metadata used by compact language controls.
+ * Supported language metadata shared by i18next and the language control.
  *
  * Native labels remain the visible language identifier. Decorative flag assets
  * may be added here only if they are bundled locally, hidden from assistive

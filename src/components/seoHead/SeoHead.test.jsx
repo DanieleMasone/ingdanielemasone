@@ -82,6 +82,17 @@ describe('<SeoHead />', () => {
         });
     });
 
+    test('retains the head elements across unrelated rerenders', () => {
+        const {rerender} = renderSeo('home', '/');
+        const jsonLd = document.querySelector('script[type="application/ld+json"]');
+        const description = document.querySelector('meta[name="description"]');
+
+        rerender(<SeoHead pageKey="home" path="/"/>);
+
+        expect(document.querySelector('script[type="application/ld+json"]')).toBe(jsonLd);
+        expect(document.querySelector('meta[name="description"]')).toBe(description);
+    });
+
     test('renders correct title and meta for "projects"', async () => {
         renderSeo('projects', '/projects');
 

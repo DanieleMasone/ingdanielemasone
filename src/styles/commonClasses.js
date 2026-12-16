@@ -66,11 +66,11 @@ export const layoutClasses = {
       "grid grid-cols-1 gap-2 text-left [@container_(min-width:30rem)]:grid-cols-2",
   focusMarker: "mt-[0.42em] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 dark:bg-blue-300",
   tradingIntroLayout:
-      "grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:items-start",
+      "grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:items-start",
   tradingIntroCopy:
       "flex max-w-4xl flex-col gap-4",
   tradingActionGroup:
-      "flex flex-col gap-3 sm:flex-row lg:flex-col",
+      "flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-col lg:flex-nowrap",
   tradingChartSection:
       "mx-auto flex max-w-6xl flex-col gap-6 rounded-xl bg-white px-4 py-6 shadow-lg dark:bg-gray-900 sm:px-6",
   tradingChartCanvas: "h-[300px] w-full sm:h-[440px] lg:h-[520px]",
@@ -182,15 +182,15 @@ export const interactiveClasses = {
   unselectedButton:
       "border bg-gray-200 text-gray-800 shadow-sm hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700",
   linkButtonBase:
-      "inline-flex min-h-11 flex-1 min-w-[140px] items-center justify-center rounded-lg px-6 py-3 text-center text-base font-semibold text-white shadow-md transition-colors",
+      "inline-flex min-h-11 flex-1 min-w-[140px] items-center justify-center rounded-lg px-6 py-3 text-center text-base font-semibold text-white shadow-md transition-colors [overflow-wrap:anywhere]",
   linkButtonGreen:
-      "bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 focus-visible:ring-green-400 dark:focus-visible:ring-green-300",
+      "bg-green-700 hover:bg-green-800 active:bg-green-900 focus-visible:ring-green-700 dark:focus-visible:ring-green-300",
   linkButtonBlue:
-      "bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus-visible:ring-blue-400 dark:focus-visible:ring-blue-300",
+      "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-300",
   resourceLink:
     "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-800 transition-colors hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800",
   coursePrimaryLink:
-    "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 dark:bg-emerald-500 dark:text-white dark:hover:bg-emerald-600",
+    "inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-800 active:bg-emerald-900 focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-300",
   iconLink:
     "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm transition-colors hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800",
   toolbarButton:

@@ -62,7 +62,7 @@ test('language and theme actions persist only their documented preference keys',
 
   await page.getByRole('button', {name: /Seleziona lingua/i}).click();
   await page.getByRole('button', {name: /English/i}).click();
-  await page.getByRole('button', {name: /Switch to dark mode|Switch to light mode/i}).click();
+  await page.getByRole('button', {name: 'Dark mode'}).click();
 
   const storage = await page.evaluate(() => Object.fromEntries(
     Object.keys(window.localStorage).sort().map((key) => [key, window.localStorage.getItem(key)])

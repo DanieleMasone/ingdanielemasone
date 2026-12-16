@@ -6,6 +6,8 @@ import {vi} from "vitest";
 // Mock framer-motion
 vi.mock("framer-motion", () => ({
     AnimatePresence: ({children}) => <>{children}</>,
+    useIsPresent: () => true,
+    useReducedMotion: () => false,
     motion: {
         div: React.forwardRef(({children, layout, initial, animate, exit, transition, ...rest}, ref) => (
             <div ref={ref} {...rest}>

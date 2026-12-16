@@ -5,6 +5,8 @@
 @layer base {
     html {
         scroll-behavior: smooth;
+        /* Reserve room in the document scrollport for the folded sticky header. */
+        scroll-padding-block-start: 5rem;
     }
 
     body {

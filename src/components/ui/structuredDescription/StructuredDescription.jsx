@@ -48,8 +48,10 @@ export const isStructuredDescription = (description) => (
 /**
  * Renders localized plain prose or the shared paragraph/section/list model.
  *
- * The component owns semantic list markup, headings, visual markers and
- * expandable behavior. Translation data owns only localized text and order.
+ * The component owns semantic list markup, headings and visual markers.
+ * ExpandableText controls the visual preview while the read-only description
+ * remains available in semantic reading order. Translation data supplies text
+ * and order.
  * Invalid object values are ignored instead of leaking `[object Object]` into
  * the public portfolio.
  *

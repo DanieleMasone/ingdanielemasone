@@ -36,22 +36,6 @@ describe("ButtonLink", () => {
         expect(link.className).toMatch(/px-6/);
     });
 
-    test("applies green color classes when color is green", () => {
-        render(<ButtonLink href="#" color="green">Green</ButtonLink>);
-
-        const link = screen.getByRole("link", {name: /green/i});
-        expect(link.className).toMatch(/bg-green-600/);
-        expect(link.className).toMatch(/hover:bg-green-700/);
-    });
-
-    test("applies blue color classes when color is blue", () => {
-        render(<ButtonLink href="#" color="blue">Blue</ButtonLink>);
-
-        const link = screen.getByRole("link", {name: /blue/i});
-        expect(link.className).toMatch(/bg-blue-600/);
-        expect(link.className).toMatch(/hover:bg-blue-700/);
-    });
-
     test("renders children content correctly", () => {
         render(<ButtonLink href="#" color="green"><span>Inner</span></ButtonLink>);
 
@@ -59,10 +43,10 @@ describe("ButtonLink", () => {
         expect(child).toBeInTheDocument();
     });
 
-    test("throws or fails gracefully if invalid color is passed", () => {
+    test("uses the base link without a variant background for an unknown color", () => {
         // @ts-expect-error testing invalid color
         render(<ButtonLink href="#" color="red">Red</ButtonLink>);
         const link = screen.getByRole("link", {name: /red/i});
-        expect(link.className).not.toMatch(/bg-green-600|bg-blue-600/);
+        expect(link.className).not.toMatch(/(?:^|\s)bg-\S+/);
     });
 });

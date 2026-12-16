@@ -34,13 +34,6 @@ vi.mock("../ui/darkModeToggle/DarkModeToggle", () => ({
     DarkModeToggle: () => <div data-testid="dark-mode-toggle"/>,
 }));
 
-vi.mock("framer-motion", () => ({
-    motion: {
-        div: ({children, ...rest}) => <div {...rest}>{children}</div>,
-    },
-    AnimatePresence: ({children}) => <>{children}</>,
-}));
-
 describe("Header", () => {
     const renderHeader = (initialPath = "/") =>
         render(
@@ -73,7 +66,7 @@ describe("Header", () => {
         expect(active).toHaveAttribute("href", "/projects/");
     });
 
-    test("highlights portfolio links when GitHub Pages keeps a trailing slash", () => {
+    test("returns focus to Portfolio when the current route link is selected", () => {
         renderHeader("/github-projects/");
 
         const btn = screen.getAllByRole("button", {name: /portfolio/i})[0];
@@ -83,6 +76,12 @@ describe("Header", () => {
         expect(active.className).toMatch(/text-blue-600/);
         expect(active).toHaveAttribute("aria-current", "page");
         expect(active).toHaveAttribute("href", "/github-projects/");
+
+        active.focus();
+        fireEvent.click(active);
+
+        expect(btn).toHaveAttribute("aria-expanded", "false");
+        expect(btn).toHaveFocus();
     });
 
     test("renders LanguageSwitcher and DarkModeToggle on desktop", () => {
@@ -112,15 +111,6 @@ describe("Header", () => {
         expect(screen.getByRole("group", {name: "Portfolio navigation"})).toBeInTheDocument();
     });
 
-    test("desktop portfolio dropdown animation triggers initial and exit states", () => {
-        renderHeader("/");
-        const btn = screen.getAllByRole("button", {name: /portfolio/i})[0];
-
-        fireEvent.click(btn);
-        const dropdown = screen.getByText("Experience").parentElement;
-        expect(dropdown).toHaveAttribute("class"); // should exist and include motion div classes
-    });
-
     test("desktop dropdown closes when re-clicked", () => {
         renderHeader("/");
         const btn = screen.getAllByRole("button", {name: /portfolio/i})[0];
@@ -138,7 +128,7 @@ describe("Header", () => {
         fireEvent.click(btn);
         expect(screen.getByText("Experience")).toBeInTheDocument();
 
-        fireEvent.mouseDown(document.body);
+        fireEvent.pointerDown(document.body);
         expect(screen.queryByText("Experience")).not.toBeInTheDocument();
         expect(btn).toHaveAttribute("aria-expanded", "false");
     });
@@ -150,7 +140,7 @@ describe("Header", () => {
         fireEvent.click(btn);
         expect(screen.getByText("Experience")).toBeInTheDocument();
 
-        fireEvent.keyDown(document, {key: "Escape"});
+        fireEvent.keyDown(screen.getByText("Experience"), {key: "Escape"});
         expect(screen.queryByText("Experience")).not.toBeInTheDocument();
         expect(btn).toHaveAttribute("aria-expanded", "false");
         expect(btn).toHaveFocus();
@@ -173,7 +163,7 @@ describe("Header", () => {
         expect(screen.getByTestId("mobile-menu")).toBeInTheDocument();
 
         act(() => breakpointListener({matches: true}));
-        expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+        expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
 
         const portfolioButton = screen.getAllByRole("button", {name: /portfolio/i})[0];
         fireEvent.click(portfolioButton);
@@ -227,13 +217,13 @@ describe("Header", () => {
             const toggle = screen.getByRole("button", {name: /open navigation menu/i});
             expect(toggle).toHaveAttribute("aria-controls", "mobile-navigation");
 
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
 
             fireEvent.click(toggle);
             expect(screen.getByTestId("mobile-menu")).toBeInTheDocument();
 
             fireEvent.click(screen.getByRole("button", {name: /close navigation menu/i}));
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
         });
 
         test("mobile menu is exposed as a navigation landmark", () => {
@@ -251,8 +241,8 @@ describe("Header", () => {
             const menu = openMobileMenu();
             within(menu).getByText("Home").focus();
 
-            fireEvent.keyDown(document, {key: "Escape"});
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            fireEvent.keyDown(within(menu).getByText("Home"), {key: "Escape"});
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
             expect(toggle).toHaveFocus();
         });
 
@@ -262,7 +252,7 @@ describe("Header", () => {
             const menu = openMobileMenu();
             fireEvent.click(within(menu).getByText("Home"));
 
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
         });
 
         test("mobile portfolio link closes menu", () => {
@@ -273,7 +263,7 @@ describe("Header", () => {
             fireEvent.click(within(menu).getByRole("button", {name: /portfolio/i}));
             fireEvent.click(within(menu).getByText("Experience"));
 
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
         });
 
         test("mobile menu exposes one Home link", () => {
@@ -296,7 +286,7 @@ describe("Header", () => {
             const projectLink = within(menu).getByText("Projects");
             fireEvent.click(projectLink);
 
-            expect(screen.queryByTestId("mobile-menu")).not.toBeInTheDocument();
+            expect(screen.getByTestId("mobile-menu")).not.toBeVisible();
         });
 
         test("mobile menu links have correct text and hrefs", () => {

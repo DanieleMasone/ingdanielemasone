@@ -168,8 +168,9 @@ const applySeoMetadata = ({title, description, url, locale, language, robots, st
  * Imperatively writes localized title, description, clean canonical URL, social
  * preview tags, robots directives, and JSON-LD structured data for the
  * professional portfolio. This keeps a single route-level metadata set after
- * React navigation while preserving the static fallback tags in index.html for
- * crawlers and social previews that do not execute JavaScript.
+ * React navigation. Stable metadata inputs keep the existing head elements
+ * in place across unrelated renders. Static tags in index.html serve crawlers
+ * and social previews that do not execute JavaScript.
  *
  * @component
  * @module components/seoHead/SeoHead
@@ -192,17 +193,10 @@ export function SeoHead({pageKey, path}) {
     const locale = seoConfig.locales[languageCode] || seoConfig.defaultLocale;
     const routeConfig = getRouteConfig(pageKey, path);
     const robots = routeConfig.robots || "index, follow";
-    const structuredData = buildStructuredData({
-        config: seoConfig,
-        title,
-        description,
-        url,
-        language
-    });
-
     useEffect(() => {
+        const structuredData = buildStructuredData({config: seoConfig, title, description, url, language});
         applySeoMetadata({title, description, url, locale, language, robots, structuredData});
-    }, [title, description, url, locale, language, robots, structuredData]);
+    }, [title, description, url, locale, language, robots]);
 
     return null;
 }

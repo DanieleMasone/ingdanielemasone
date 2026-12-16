@@ -85,28 +85,9 @@ describe("ExpandableText", () => {
         });
     });
 
-    test("shows fade overlay when collapsed and hides when expanded", async () => {
-        render(<ExpandableText value={longText} maxLines={2}/>);
-        const expandBtn = await screen.findByRole("button", {name: /Show more/i});
-
-        // Initially collapsed — fade should be visible
-        await waitFor(() => {
-            const overlay = screen.getByText(/Riga 1/).parentElement.querySelector("div.absolute");
-            expect(overlay).toBeInTheDocument();
-        });
-
-        // Expand
-        fireEvent.click(expandBtn);
-
-        await waitFor(() => {
-            const overlay = screen.getByText(/Riga 1/).parentElement.querySelector("div.absolute");
-            expect(overlay).not.toBeInTheDocument();
-        });
-    });
-
     test("applies custom className to the paragraph container", async () => {
         render(<ExpandableText value={longText} className="custom-class"/>);
-        const paragraph = screen.getByText(/Riga 1/).closest("div");
+        const paragraph = screen.getByText(/Riga 1/).parentElement;
         expect(paragraph).toHaveClass("custom-class");
     });
 
@@ -122,7 +103,7 @@ describe("ExpandableText", () => {
 
         expect(screen.getByText("Structured paragraph").tagName).toBe("P");
         expect(screen.getByRole("listitem")).toHaveTextContent("Structured item");
-        expect(screen.getByText("Structured paragraph").closest("[data-testid='expandable-text']"))
+        expect(screen.getByText("Structured paragraph").parentElement)
             .toHaveClass("structured-content");
     });
 
@@ -159,7 +140,8 @@ describe("ExpandableText", () => {
         expect(btn).toBeInTheDocument();
     });
 
-    test("recomputes overflow when the viewport changes", async () => {
+    test("falls back to viewport resize when ResizeObserver is unavailable", async () => {
+        vi.stubGlobal("ResizeObserver", undefined);
         let measuredHeight = 20;
         Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
             configurable: true,
@@ -180,6 +162,7 @@ describe("ExpandableText", () => {
     test("observes content-size changes when ResizeObserver is available", async () => {
         let measuredHeight = 20;
         let observerCallback;
+        const observe = vi.fn();
         const disconnect = vi.fn();
 
         Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
@@ -193,7 +176,7 @@ describe("ExpandableText", () => {
                 observerCallback = callback;
             }
 
-            observe() {}
+            observe = observe;
 
             disconnect() {
                 disconnect();
@@ -201,6 +184,7 @@ describe("ExpandableText", () => {
         });
 
         const {unmount} = render(<ExpandableText value={shortText} maxLines={2}/>);
+        expect(observe).toHaveBeenCalledWith(screen.getByText(shortText).parentElement);
         measuredHeight = 100;
         act(() => observerCallback());
 

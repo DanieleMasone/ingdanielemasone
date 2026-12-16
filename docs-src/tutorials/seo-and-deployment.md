@@ -51,7 +51,7 @@ Indexable portfolio routes receive:
 
 The obsolete `meta keywords` tag is intentionally omitted; visible content, titles, descriptions and canonical URLs remain the SEO sources of truth.
 
-`SeoHead` applies route metadata at runtime and removes static fallback tags after React mounts, so the document keeps one canonical metadata set.
+`SeoHead` applies route metadata at runtime and removes static fallback tags after React mounts, so the document keeps one canonical metadata set. It rebuilds the managed tags and JSON-LD when a route metadata value changes.
 
 Localization contract tests check the Home counts for selected GitHub projects, published libraries and courses against the repository datasets. Home proof metrics omit volatile platform totals such as followers, learners and ratings.
 

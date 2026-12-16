@@ -5,6 +5,7 @@ import clsx from "clsx";
 import {SeoHead} from "@/components/seoHead/SeoHead";
 import {PageSection} from "@/components/ui/pageSection/PageSection";
 import {PageGrid} from "@/components/ui/pageGrid/PageGrid";
+import {BrandIcon} from "@/components/ui/brandIcon/BrandIcon";
 import {Card} from "@/components/ui/card/Card";
 import {CardContent} from "@/components/ui/cardContent/CardContent";
 import {SelectableButton} from "@/components/ui/selectableButton/SelectableButton";
@@ -21,32 +22,8 @@ import {usePortfolioData} from "@/hooks/usePortfolioData";
 const CATEGORY_ORDER = ["all", "frontend", "backend"];
 const ITEMS_PER_PAGE = 3;
 
-/**
- * Renders a Simple Icons data object as an inline SVG React element.
- *
- * Simple Icons exports icon metadata, not React components, so this adapter
- * converts the icon path into a renderable SVG while forwarding standard SVG props.
- *
- * @param {object} props - Component props.
- * @param {{path: string}} props.icon - Simple Icons icon object.
- * @param {string} [props.className] - CSS classes applied to the SVG element.
- * @returns {JSX.Element} Inline SVG icon.
- */
-function SimpleIcon({icon, className, ...props}) {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className={className}
-            {...props}
-        >
-            <path d={icon.path}/>
-        </svg>
-    );
-}
-
 const RESOURCE_ICONS = {
-    repository: (props) => <SimpleIcon icon={siGithub} {...props} />,
+    repository: ({className}) => <BrandIcon icon={siGithub} color="currentColor" size={16} className={className}/>,
     live: ExternalLink,
     package: PackageIcon,
     documentation: BookOpen,

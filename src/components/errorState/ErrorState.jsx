@@ -5,7 +5,7 @@ import clsx from "clsx";
 import {interactiveClasses} from "@/styles/commonClasses";
 
 /**
- * Full-screen alert state for failed portfolio data loading.
+ * Alert state that fills the available route space for failed data loading.
  *
  * Intended usage:
  * - As a fallback UI when async data loading fails
@@ -19,7 +19,7 @@ import {interactiveClasses} from "@/styles/commonClasses";
  * @param {string} [props.message] - Custom error message translation key.
  * @param {function(): void} [props.onRetry] - Optional retry callback handler.
  *
- * @returns {JSX.Element} A full-screen alert-style error state view.
+ * @returns {JSX.Element} A centered alert-style error state view.
  */
 export function ErrorState({message = "error_generic", onRetry}) {
     const {t} = useTranslation();
@@ -27,7 +27,7 @@ export function ErrorState({message = "error_generic", onRetry}) {
     return (
         <div
             role="alert"
-            className="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4 dark:bg-gray-900"
+            className="flex flex-1 flex-col items-center justify-center bg-gray-100 px-4 py-8 dark:bg-gray-900"
         >
             <div className="text-center">
                 <CircleAlert

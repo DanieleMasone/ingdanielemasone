@@ -2,10 +2,10 @@ import React from "react";
 import {useTranslation} from "react-i18next";
 
 /**
- * Full-screen localized loading state for lazy routes and static data loaders.
+ * Localized loading state for lazy routes and static data loaders.
  *
- * The layout fills the viewport height and centers a spinning indicator both
- * vertically and horizontally. A localized screen-reader-only label announces
+ * The layout fills the available route space or provides a compact placeholder
+ * when nested inside a page. A localized screen-reader-only label announces
  * the loading state while the visible spinner remains decorative.
  *
  * Intended usage:
@@ -15,7 +15,7 @@ import {useTranslation} from "react-i18next";
  * @component
  * @module components/loading/Loading
  *
- * @returns {JSX.Element} A full-screen loading spinner view.
+ * @returns {JSX.Element} A centered loading spinner view.
  */
 export function Loading() {
     const {t} = useTranslation();
@@ -25,7 +25,7 @@ export function Loading() {
         <div
             role="status"
             aria-label={label}
-            className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+            className="flex min-h-32 flex-1 items-center justify-center bg-gray-100 dark:bg-gray-900">
             <div
                 aria-hidden="true"
                 className="w-12 h-12 border-4 border-t-blue-500 border-gray-300 dark:border-gray-700 rounded-full animate-spin"/>

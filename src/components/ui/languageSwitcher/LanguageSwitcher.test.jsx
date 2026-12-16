@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render, screen, waitFor, waitForElementToBeRemoved, within} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {LanguageSwitcher} from './LanguageSwitcher';
 import {vi} from 'vitest';
 import {useTranslation} from "react-i18next";
@@ -76,9 +76,9 @@ describe('LanguageSwitcher', () => {
         );
 
         openLanguageGroup();
-        fireEvent.mouseDown(screen.getByTestId('outside'));
+        fireEvent.pointerDown(screen.getByTestId('outside'));
 
-        await waitForElementToBeRemoved(() => screen.queryByRole('group', {name: /available languages/i}));
+        expect(screen.queryByRole('group', {name: /available languages/i})).not.toBeInTheDocument();
     });
 
     test('dropdown shows local language codes and native labels without images', () => {
@@ -99,11 +99,11 @@ describe('LanguageSwitcher', () => {
         expect(esOption).toBeInTheDocument();
 
         // Check labels explicitly
-        expect(screen.getByText('English')).toBeInTheDocument();
-        expect(screen.getByText('Italiano')).toBeInTheDocument();
-        expect(screen.getByText('Français')).toBeInTheDocument();
-        expect(screen.getByText('Deutsch')).toBeInTheDocument();
-        expect(screen.getByText('Español')).toBeInTheDocument();
+        expect(screen.getByText('English')).toHaveAttribute('lang', 'en');
+        expect(screen.getByText('Italiano')).toHaveAttribute('lang', 'it');
+        expect(screen.getByText('Français')).toHaveAttribute('lang', 'fr');
+        expect(screen.getByText('Deutsch')).toHaveAttribute('lang', 'de');
+        expect(screen.getByText('Español')).toHaveAttribute('lang', 'es');
         expect(languageGroup.querySelector('img')).not.toBeInTheDocument();
     });
 
@@ -121,7 +121,9 @@ describe('LanguageSwitcher', () => {
 
         const languageGroup = openLanguageGroup();
         const itOption = within(languageGroup).getByRole('button', {name: /italiano/i});
+        itOption.focus();
         fireEvent.click(itOption);
+        expect(screen.getByRole('button', {name: /select language/i})).toHaveFocus();
 
         await waitFor(() => {
             expect(mockI18n.changeLanguage).toHaveBeenCalledWith('it');
@@ -160,36 +162,37 @@ describe('LanguageSwitcher', () => {
 
         const toggleButton = screen.getByRole('button', {name: /select language/i});
         openLanguageGroup();
-        screen.getByRole('button', {name: /italiano/i}).focus();
-        fireEvent.keyDown(document, {key: 'Escape'});
+        const option = screen.getByRole('button', {name: /italiano/i});
+        option.focus();
+        fireEvent.keyDown(option, {key: 'Escape'});
 
-        await waitForElementToBeRemoved(() => screen.queryByRole('group', {name: /available languages/i}));
+        expect(screen.queryByRole('group', {name: /available languages/i})).not.toBeInTheDocument();
         expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
         expect(toggleButton).toHaveFocus();
     });
 
-    test('closes dropdown when clicking outside and cleans up event listener', async () => {
+    test('removes its pointer listener on close and when unmounted while open', () => {
         const addSpy = vi.spyOn(document, 'addEventListener');
         const removeSpy = vi.spyOn(document, 'removeEventListener');
 
-        const {unmount} = render(
-            <>
-                <LanguageSwitcher/>
-                <div data-testid="outside">Outside</div>
-            </>
-        );
+        try {
+            const {unmount} = render(<LanguageSwitcher/>);
 
-        openLanguageGroup();
-        expect(addSpy).toHaveBeenCalledWith('mousedown', expect.any(Function));
+            openLanguageGroup();
+            const firstRegistration = addSpy.mock.calls.find(([type]) => type === 'pointerdown');
+            expect(firstRegistration).toEqual(['pointerdown', expect.any(Function)]);
+            fireEvent.click(screen.getByRole('button', {name: /select language/i}));
+            expect(removeSpy).toHaveBeenCalledWith(...firstRegistration);
 
-        fireEvent.mouseDown(screen.getByTestId('outside'));
-
-        await waitForElementToBeRemoved(() => screen.queryByRole('group', {name: /available languages/i}));
-
-        unmount();
-        expect(removeSpy).toHaveBeenCalledWith('mousedown', expect.any(Function));
-
-        addSpy.mockRestore();
-        removeSpy.mockRestore();
+            openLanguageGroup();
+            const registrations = addSpy.mock.calls.filter(([type]) => type === 'pointerdown');
+            expect(registrations).toHaveLength(2);
+            expect(removeSpy).not.toHaveBeenCalledWith(...registrations[1]);
+            unmount();
+            expect(removeSpy).toHaveBeenCalledWith(...registrations[1]);
+        } finally {
+            addSpy.mockRestore();
+            removeSpy.mockRestore();
+        }
     });
 });

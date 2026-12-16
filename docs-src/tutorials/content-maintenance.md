@@ -192,9 +192,11 @@ Check:
 - accessibility of status badges and ordered career-history structure.
 
 For long translations, verify expand/collapse after changing language and at
-mobile and desktop widths. `ExpandableText` remeasures content after content,
-font, zoom and viewport changes, but browser checks should still cover German
-and French wrapping and horizontal overflow.
+mobile and desktop widths. `ExpandableText` observes the unclipped content so
+font and width changes update the preview. Use read-only text, headings and lists
+inside the component. The full description stays available in assistive reading
+order while the visual preview is collapsed. Check German and French wrapping
+and horizontal overflow in the browser.
 
 Focused tests usually live in `src/pages/experience/Experience.test.jsx`.
 
@@ -210,7 +212,7 @@ Check:
 - cumulative performance behavior;
 - compact unavailable-value labels;
 - chart colors and legend contrast;
-- non-visual table fallback.
+- locale-specific percentage formatting and non-visual table fallback.
 
 Focused tests usually live near `TradingPerformanceChart` and `src/pages/trading`.
 

@@ -25,6 +25,24 @@ test('desktop header controls are keyboard reachable', async ({page}) => {
   await expect(page.getByRole('button', {name: 'Portfolio'})).toBeFocused();
 });
 
+test('reverse keyboard navigation scrolls focused controls past the sticky header', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 650});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto('experience/');
+  const card = page.getByTestId('experience-card').first();
+  const previous = card.getByRole('button', {name: 'Mostra tutto'});
+  await card.getByRole('button', {name: 'Mostra tecnologie'}).focus();
+  await previous.evaluate(element => window.scrollTo({
+    top: window.scrollY + element.getBoundingClientRect().top - 10,
+    behavior: 'instant'
+  }));
+  await page.keyboard.press('Shift+Tab');
+  await expect(previous).toBeFocused();
+  await expect.poll(() => previous.evaluate(element => (
+    element.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom
+  ))).toBeGreaterThanOrEqual(0);
+});
+
 test('home proof content reflows with reduced motion and 200% text', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
 
@@ -130,26 +148,149 @@ test.describe('mobile keyboard navigation', () => {
   });
 });
 
-test('theme control remains synchronized across responsive header layouts', async ({page}) => {
+test('nested mobile language options handle Escape and keyboard selection before the parent', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 330});
+  await page.goto('./');
+
+  const menu = page.getByRole('button', {name: /menu di navigazione/});
+  await menu.press('Enter');
+  const navigation = page.getByRole('navigation', {name: 'Navigazione mobile'});
+  const language = navigation.getByRole('button', {name: /Seleziona lingua/});
+
+  await language.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(navigation.getByRole('button', {name: 'English'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(language).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(navigation).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await menu.press('Enter');
+  await language.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(navigation.getByRole('button', {name: 'Italiano Lingua corrente'})).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(language).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+
+  await language.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', {name: 'EN. Select language: English'})).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('navigation', {name: 'Mobile navigation'})).toBeVisible();
+});
+
+test('desktop language options close when Tab or Shift+Tab leaves their disclosure', async ({page}) => {
+  await page.goto('./');
+  const language = page.getByRole('button', {name: /Seleziona lingua/});
+  const group = page.getByRole('group', {name: 'Lingue disponibili'});
+  await language.press('Enter');
+  await group.getByRole('button', {name: 'Español'}).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'Modalità scura'})).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+
+  await language.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(group.getByRole('button', {name: 'English'})).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(language).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', {name: 'Portfolio'})).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+
+  await language.click();
+  await page.getByRole('link', {name: 'Home', exact: true}).click();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('link', {name: 'Home', exact: true})).toBeFocused();
+});
+
+test('short mobile navigation scrolls focused options into view with enlarged German text', async ({page}) => {
+  await page.setViewportSize({width: 580, height: 270});
+  await page.emulateMedia({reducedMotion: 'reduce', colorScheme: 'dark'});
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'de'));
+  await page.goto('./');
+  await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+
+  const menu = page.getByRole('button').and(page.locator('[aria-controls="mobile-navigation"]'));
+  await menu.press('Enter');
+  const navigation = page.getByRole('navigation').filter({has: page.getByRole('button', {name: /Sprache auswählen/})});
+  const language = navigation.getByRole('button', {name: /Sprache auswählen/});
+  await language.press('Enter');
+  for (let index = 0; index < 5; index++) await page.keyboard.press('Tab');
+  const option = navigation.getByRole('button', {name: 'Español'});
+  await expect(option).toBeFocused();
+  await expect(option).toBeInViewport({ratio: 0.99});
+  await page.keyboard.press('Escape');
+
+  const portfolio = navigation.getByRole('button', {name: 'Portfolio'});
+  await portfolio.press('Enter');
+  for (let index = 0; index < 7; index++) await page.keyboard.press('Tab');
+  const trading = navigation.getByRole('link', {name: 'Trading', exact: true});
+  await expect(trading).toBeFocused();
+  await expect(trading).toBeInViewport({ratio: 0.99});
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(580);
+
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/trading\/$/);
+  await expect(navigation).toBeHidden();
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test.describe('mobile pointer dismissal', () => {
+  test.use({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+
+  test('tapping within navigation closes only the language options', async ({page}) => {
+    await page.goto('./');
+    await page.getByRole('button', {name: 'Apri menu di navigazione'}).tap();
+    const navigation = page.getByRole('navigation', {name: 'Navigazione mobile'});
+    const language = navigation.getByRole('button', {name: /Seleziona lingua/});
+    await language.tap();
+    await navigation.getByRole('button', {name: 'Modalità scura'}).tap();
+    await expect(language).toHaveAttribute('aria-expanded', 'false');
+    await expect(navigation).toBeVisible();
+    await page.getByRole('heading', {level: 1}).tap();
+    await expect(navigation).toBeHidden();
+  });
+});
+
+test('theme remains synchronized across responsive header layouts when storage fails', async ({page}) => {
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'theme') throw new DOMException('Storage unavailable', 'SecurityError');
+      setItem.call(this, key, value);
+    };
+  });
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('experience/');
 
   await page.getByRole('button', {name: 'Apri menu di navigazione'}).click();
-  await page.getByRole('button', {name: 'Passa alla modalità scura'}).click();
+  await page.getByRole('button', {name: 'Modalità scura'}).click();
 
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.getByRole('button', {name: 'Chiudi menu di navigazione'}).click();
 
   await page.setViewportSize({width: 768, height: 1024});
-  const desktopThemeToggle = page.getByRole('button', {name: 'Passa alla modalità chiara'});
+  const desktopThemeToggle = page.getByRole('button', {name: 'Modalità scura'});
 
   await expect(desktopThemeToggle).toHaveAttribute('aria-pressed', 'true');
   await desktopThemeToggle.click();
   await expect(page.locator('html')).not.toHaveClass(/dark/);
-  const updatedDesktopThemeToggle = page.getByRole('button', {
-    name: 'Passa alla modalità scura',
-  });
-  await expect(updatedDesktopThemeToggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(desktopThemeToggle).toHaveAttribute('aria-pressed', 'false');
+  await desktopThemeToggle.press('Space');
+  await page.setViewportSize({width: 390, height: 844});
+  const menu = page.getByRole('button', {name: 'Apri menu di navigazione'});
+  await expect(menu).toBeFocused();
+  await menu.press('Enter');
+  await expect(page.getByRole('button', {name: 'Modalità scura'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
 test('responsive navigation surfaces close when crossing the desktop breakpoint', async ({page}) => {
@@ -157,25 +298,38 @@ test('responsive navigation surfaces close when crossing the desktop breakpoint'
   await page.goto('./');
 
   const mobileMenuButton = page.getByRole('button', {name: 'Apri menu di navigazione'});
+  const portfolioButton = page.getByRole('button', {name: 'Portfolio'});
   await mobileMenuButton.click();
   await expect(page.getByRole('navigation', {name: 'Navigazione mobile'})).toBeVisible();
 
   await page.setViewportSize({width: 768, height: 1024});
   await expect(page.getByRole('navigation', {name: 'Navigazione mobile'})).toBeHidden();
-  await expect(page.getByRole('button', {name: 'Portfolio'})).toBeFocused();
+  await expect(portfolioButton).toBeFocused();
 
   await page.setViewportSize({width: 390, height: 844});
   await expect(page.getByRole('navigation', {name: 'Navigazione mobile'})).toBeHidden();
+  await expect(mobileMenuButton).toBeFocused();
   await expect(mobileMenuButton).toHaveAttribute('aria-expanded', 'false');
 
   await page.setViewportSize({width: 768, height: 1024});
-  const portfolioButton = page.getByRole('button', {name: 'Portfolio'});
+  await expect(portfolioButton).toBeFocused();
+  const language = page.getByRole('button', {name: /Seleziona lingua/});
+  await language.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', {name: 'English'})).toBeFocused();
+  await page.setViewportSize({width: 390, height: 844});
+  await expect(mobileMenuButton).toBeFocused();
+  await page.setViewportSize({width: 768, height: 1024});
+  await expect(portfolioButton).toBeFocused();
+  await expect(language).toHaveAttribute('aria-expanded', 'false');
+
   await portfolioButton.click();
   await expect(page.getByRole('group', {name: 'Navigazione portfolio'})).toBeVisible();
 
   await page.setViewportSize({width: 390, height: 844});
   await expect(page.getByRole('button', {name: 'Apri menu di navigazione'})).toBeFocused();
   await page.setViewportSize({width: 768, height: 1024});
+  await expect(portfolioButton).toBeFocused();
   await expect(page.getByRole('group', {name: 'Navigazione portfolio'})).toBeHidden();
   await expect(portfolioButton).toHaveAttribute('aria-expanded', 'false');
 });
@@ -204,6 +358,16 @@ test('trading chart exposes a non-visual data table fallback', async ({page}) =>
   await expect(page.getByRole('heading', {name: 'La mia attività di Trading'})).toBeVisible();
   await expect(page.getByRole('img', {name: /Performance - Vista Mensile/i})).toBeVisible();
   await expect(page.getByRole('table', {name: /Performance - Vista Mensile/i})).toBeAttached();
+});
+
+test('Trading actions and German labels fit a tablet with 200% text', async ({page}) => {
+  await page.setViewportSize({width: 768, height: 650});
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'de'));
+  await page.goto('trading/');
+  await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+  const main = page.getByRole('main');
+  await expect(main.getByRole('img', {name: /Performance/})).toBeVisible();
+  await expect.poll(() => main.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test('trading monthly return labels fit inside their cards at and above the grid breakpoint', async ({page}) => {
@@ -271,6 +435,7 @@ test('structured experience and project descriptions expand with semantic lists'
 
   const currentExperience = page.getByTestId('experience-card').first();
   const experienceToggle = currentExperience.getByRole('button', {name: 'Mostra tutto'});
+  await expect(currentExperience.getByRole('heading', {level: 4, name: 'Focus principali'})).toBeAttached();
   await experienceToggle.click();
   await expect(currentExperience.getByRole('button', {name: 'Mostra meno'}))
     .toHaveAttribute('aria-expanded', 'true');
@@ -286,6 +451,27 @@ test('structured experience and project descriptions expand with semantic lists'
     .toHaveAttribute('aria-expanded', 'true');
   await expect(currentProject.getByRole('heading', {level: 3, name: 'Responsabilità principali'})).toBeVisible();
   await expect(currentProject.getByRole('listitem')).toHaveCount(7);
+});
+
+test('plain course and testimonial descriptions expand and collapse at narrow widths', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 800});
+  await page.emulateMedia({reducedMotion: 'reduce', colorScheme: 'dark'});
+  for (const route of ['courses/', 'testimonials/']) {
+    await page.goto(route);
+    await page.addStyleTag({content: 'html { font-size: 200% !important; }'});
+    const toggle = page.getByRole('button', {name: 'Mostra tutto'}).first();
+    const controlledId = await toggle.getAttribute('aria-controls');
+    const description = page.locator(`[id="${controlledId}"]`);
+    const isClipped = () => description.evaluate(el => el.scrollHeight > el.clientHeight + 1);
+    await expect.poll(isClipped).toBe(true);
+    await toggle.press('Enter');
+    const collapse = page.locator(`button[aria-controls="${controlledId}"]`);
+    await expect(collapse).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(isClipped).toBe(false);
+    await collapse.press('Space');
+    await expect(collapse).toHaveAttribute('aria-expanded', 'false');
+    await expect.poll(isClipped).toBe(true);
+  }
 });
 
 test('experience exposes professional history and education as visible semantic sections', async ({page}) => {
