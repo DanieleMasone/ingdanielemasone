@@ -3,7 +3,12 @@ import {expect, test} from '@playwright/test';
 const publicRoutes = [
   {path: './', canonical: 'https://danielemasone.github.io/ingdanielemasone/', title: /Daniele Masone/i},
   {path: 'projects/', canonical: 'https://danielemasone.github.io/ingdanielemasone/projects/', title: /Progetti/i},
-  {path: 'github-projects/', canonical: 'https://danielemasone.github.io/ingdanielemasone/github-projects/', title: /Progetti GitHub/i},
+  {
+    path: 'github-projects/',
+    canonical: 'https://danielemasone.github.io/ingdanielemasone/github-projects/',
+    title: /Progetti GitHub/i,
+    description: /controlli architetturali riutilizzabili nella CI del backend/i,
+  },
   {
     path: 'trading/',
     canonical: 'https://danielemasone.github.io/ingdanielemasone/trading/',

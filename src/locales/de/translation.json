@@ -58,7 +58,7 @@
   "home_focus_architecture": "Enterprise-Architektur und regulierte Finanzsysteme",
   "home_focus_frontend": "Front-End-Architektur und barrierefreie Enterprise UI",
   "home_focus_modernization": "Back-End-Integration und Legacy-Modernisierung",
-  "home_focus_quality": "Codequalität, Tests, Dokumentation und CI/CD",
+  "home_focus_quality": "Architektur-Governance und automatisierte Qualitätsprüfungen",
   "home_focus_training": "Technische Weiterbildung und öffentlicher Wissenstransfer",
   "projects_title": "Projekte",
   "show_technologies": "Technologien anzeigen",
@@ -95,15 +95,17 @@
         "maven-central_aria": "Artefakt auf Maven Central"
       },
       "documentation": "Doku",
-      "coverage": "Coverage"
+      "coverage": "Coverage",
+      "adoption": "Integrationen",
+      "adoption_aria": "Integrationen und CI-Nachweise"
     },
     "projects": {
       "enterprise_architecture_rules": {
-        "summary": "Wiederverwendbare Java-Bibliothek auf Basis von ArchUnit zur Prüfung von Paketgrenzen, Abhängigkeiten, Schichten, Modulen und Zyklen.",
+        "summary": "Wiederverwendbare Java-Bibliothek, die Architekturentscheidungen in ArchUnit-Tests übersetzt.",
         "highlights": {
-          "boundaries": "Prüft den Bytecode importierter Klassen auf erforderliche Paketselektoren ohne Treffer und auf verbotene oder nicht freigegebene Abhängigkeiten.",
-          "architecture": "Kombinierbare ArchRule-Regeln prüfen die Abhängigkeitsrichtung zwischen Schichten, öffentliche Modul-APIs, erlaubte Modulabhängigkeiten, die Unabhängigkeit der Domäne sowie Zyklen zwischen Paketgruppen oder Modulen.",
-          "delivery": "Veröffentlicht auf Maven Central, mit Tests gegen das gepackte JAR, Kompatibilitätsprüfungen für Java 21 und 25, öffentlicher Javadoc und Testabdeckungsberichten."
+          "boundaries": "Prüft erforderliche Pakete, Abhängigkeitsgrenzen, Abhängigkeitsrichtungen zwischen Schichten, Modulverträge, Domänenunabhängigkeit und Zyklen.",
+          "adoption": "Backend-Projekte im Portfolio nutzen die Bibliothek in CI-Architekturtests, um gemeinsame Regeln durchzusetzen.",
+          "delivery": "Version 1.0.0 auf Maven Central, mit Java 21 und 25 anhand des paketierten JARs geprüft. Javadoc und Coverage-Berichte sind öffentlich."
         }
       },
       "spring_modulith_order_platform": {
@@ -111,13 +113,13 @@
         "highlights": {
           "architecture": "Spring Modulith prüft die Modulgrenzen. Sein Ereignisregister in PostgreSQL ermöglicht es, offene Zustellungen beim Neustart mit idempotenten Handlern erneut zu verarbeiten.",
           "contract": "OpenAPI-first-REST-Vertrag, PostgreSQL-Persistenz mit Flyway und RFC-7807-ProblemDetail-Antworten machen API- und Datenverhalten explizit.",
-          "quality": "Die Maven-CI validiert Testcontainers-Integrationstests, generierte OpenAPI-Dokumentation, JaCoCo-Coverage, Javadoc, Docker Compose und GitHub-Pages-Artefakte."
+          "quality": "Tests mit Enterprise Architecture Rules ergänzen Spring Modulith. Sie prüfen die Domänenunabhängigkeit und untersagen direkte Abhängigkeiten von der Anwendungs- zur Infrastrukturschicht."
         }
       },
       "modular_monolith_ecommerce": {
         "summary": "Production-orientiertes Modular-Monolith-E-Commerce-Backend mit Modulgrenzen, pragmatischem CQRS, internen Events, idempotenten Bestellungen und veröffentlichter technischer Dokumentation.",
         "highlights": {
-          "architecture": "Maven-Multi-Modul-Spring-Boot-Anwendung mit durch ArchUnit geprüften Grenzen für catalog, orders, payment und shared-kernel.",
+          "architecture": "Tests mit Enterprise Architecture Rules prüfen Modulverträge, öffentliche Modul-APIs und erlaubte Abhängigkeiten im Maven-Multimodul-Build.",
           "integration": "PostgreSQL, Redis, Flyway und Docker Compose ermöglichen realistische lokale Laufzeit und Testcontainers-Integrationstests.",
           "quality": "Die CI veröffentlicht Dashboard, Dokumentation, OpenAPI UI/JSON, Javadoc, Coverage und Testberichte über GitHub Pages."
         }
@@ -126,7 +128,7 @@
         "summary": "Kompaktes Identity-Backend im Production-Stil mit contract-first APIs, versionierter Benutzerverwaltung und realer PostgreSQL-Verifikation.",
         "highlights": {
           "contract": "OpenAPI-Vertrag als Source of Truth, mit während des Builds generierten Spring-MVC-Interfaces und DTOs.",
-          "architecture": "Geschichtete Grenzen zwischen API, Domain, Service, Persistenz und Infrastruktur, mit MapStruct-Mapping und Flyway-Migrationen.",
+          "architecture": "Tests mit Enterprise Architecture Rules prüfen erforderliche Pakete und begrenzen direkte Abhängigkeiten zwischen API, Domäne, Services, Persistenz und Infrastruktur.",
           "quality": "Unit-, Web-Layer-, Repository- und Testcontainers-Integrationstests, RFC-7807-Fehler, Docker-Validierung und veröffentlichte JaCoCo-Reports."
         }
       },
@@ -135,7 +137,7 @@
         "highlights": {
           "event_flow": "Fokussierter Bestellfluss mit REST API, PostgreSQL-Persistenz, Kafka-Events order.created.v1 und Dead-Letter-Topic für ausgeschöpfte Fehler.",
           "idempotency": "Idempotente Consumer-Verarbeitung über eine processed_events-Tabelle, Fixed-Backoff-Retries und Behandlung doppelter Zustellungen ohne wiederholte Seiteneffekte.",
-          "quality": "Maven-Build mit Spring-Boot-, Mockito- und Testcontainers-Tests, OpenAPI-Export, JaCoCo-Reports und in CI geprüftem GitHub-Pages-Artefakt."
+          "quality": "Tests mit Enterprise Architecture Rules ordnen Pakete Schichten zu und prüfen erlaubte Abhängigkeitsrichtungen. Native Prüfungen sichern Kafka-Adapter und Domänenverträge ab."
         }
       },
       "react_bff_gateway": {
@@ -143,7 +145,7 @@
         "highlights": {
           "bff_boundary": "Stellt eine stabile Frontend-API bereit und verbirgt Downstream-Topologie, Verträge und Fehlerfälle vor dem Browser.",
           "security_resilience": "JWT Resource Server schützt die API; WebClient und Resilience4j liefern bei Downstream-Ausfällen ein Gastprofil oder leere Empfehlungen.",
-          "quality": "CI mit Maven verify, JaCoCo, Javadoc, generiertem OpenAPI/Swagger UI, Docker-Compose-Checks und GitHub-Pages-Veröffentlichung."
+          "quality": "Tests mit Enterprise Architecture Rules erlauben nur freigegebene interne API-Abhängigkeiten und verbieten Rückabhängigkeiten zur API. Native ArchUnit-Prüfungen ergänzen diese Regeln."
         }
       },
       "frontend_performance_lab": {
@@ -1066,7 +1068,7 @@
     },
     "githubProjects": {
       "title": "GitHub-Projekte - Daniele Masone",
-      "description": "Öffentliche GitHub-Repositories von Daniele Masone mit prüfbarem Code, Architektur, Tests, Dokumentation und GitHub-Pages-Auslieferung."
+      "description": "Öffentliche GitHub-Repositories von Daniele Masone mit einsehbarem Code, wiederverwendbaren Architekturprüfungen in der Backend-CI, Tests und Dokumentation."
     },
     "courses": {
       "title": "Kurse - Daniele Masone",

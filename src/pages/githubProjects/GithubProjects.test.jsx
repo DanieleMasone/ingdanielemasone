@@ -5,7 +5,9 @@ import {vi} from "vitest";
 import GithubProjects from "./GithubProjects";
 import * as service from "@/services/portfolioService";
 import {githubProjects} from "@/mock/githubProjects";
+import english from "@/locales/en/translation.json";
 
+const ADOPTION_EVIDENCE_URL = "https://github.com/DanieleMasone/enterprise-architecture-rules/blob/main/docs/consumer-examples.md#published-100-integrations";
 const SPRING_MODULITH_PROJECT_ID = "spring-modulith-order-platform";
 const SPRING_MODULITH_REPOSITORY_URL = "https://github.com/DanieleMasone/spring-modulith-order-platform";
 const SPRING_MODULITH_LIVE_URL = "https://danielemasone.github.io/spring-modulith-order-platform/";
@@ -54,7 +56,8 @@ const SUPPORTED_RESOURCE_TYPES = new Set([
     "live",
     "package",
     "documentation",
-    "coverage"
+    "coverage",
+    "adoption"
 ]);
 const EXPECTED_PACKAGE_REGISTRIES = {
     "enterprise-architecture-rules": "maven-central",
@@ -65,6 +68,8 @@ const EXPECTED_PACKAGE_REGISTRIES = {
 vi.mock("react-i18next", () => ({
     useTranslation: () => ({
         t: (key, options = {}) => {
+            const {links, projects} = english.github_projects_page;
+            const libraryHighlights = projects.enterprise_architecture_rules.highlights;
             const translations = {
                 "github_projects_page.title": "GitHub Projects",
                 "github_projects_page.intro": "Inspectable repositories with code, tests and documentation.",
@@ -86,6 +91,11 @@ vi.mock("react-i18next", () => ({
                 "github_projects_page.links.package.maven-central_aria": "Artifact on Maven Central",
                 "github_projects_page.links.documentation": "Docs",
                 "github_projects_page.links.coverage": "Coverage",
+                "github_projects_page.links.adoption": links.adoption,
+                "github_projects_page.links.adoption_aria": links.adoption_aria,
+                "github_projects_page.projects.enterprise_architecture_rules.highlights.boundaries": libraryHighlights.boundaries,
+                "github_projects_page.projects.enterprise_architecture_rules.highlights.adoption": libraryHighlights.adoption,
+                "github_projects_page.projects.enterprise_architecture_rules.highlights.delivery": libraryHighlights.delivery,
                 "github_projects_page.projects.spring_modulith_order_platform.summary": "Spring Modulith backend summary.",
                 "github_projects_page.projects.spring_modulith_order_platform.highlights.architecture": "Module boundaries verified by Spring Modulith.",
                 "github_projects_page.projects.spring_modulith_order_platform.highlights.contract": "OpenAPI-first contract with PostgreSQL persistence.",
@@ -274,6 +284,21 @@ describe("GithubProjects", () => {
         expect(registriesByProject).toEqual(EXPECTED_PACKAGE_REGISTRIES);
     });
 
+    test("identifies each backend consumer and keeps adoption evidence on the library card", () => {
+        const consumers = githubProjects.filter((project) => project.tech.split(", ")
+            .includes("Enterprise Architecture Rules"));
+        expect(consumers.map(({id, category}) => [id, category])).toEqual([
+            ["spring-modulith-order-platform", "backend"],
+            ["modular-monolith-ecommerce", "backend"],
+            ["identity-service", "backend"],
+            ["order-events-service", "backend"],
+            ["react-bff-gateway", "backend"]
+        ]);
+        expect(githubProjects.flatMap((project) =>
+            project.links.filter((link) => link.type === "adoption").map((link) => [project.id, link])
+        )).toEqual([["enterprise-architecture-rules", {type: "adoption", href: ADOPTION_EVIDENCE_URL}]]);
+    });
+
     test("shows Enterprise Architecture Rules first with its resources and includes it in the Backend filter", async () => {
         vi.spyOn(service, "getGithubProjects").mockResolvedValueOnce(githubProjects);
         expect(githubProjects[0]).toMatchObject({
@@ -285,13 +310,14 @@ describe("GithubProjects", () => {
 
         const projectName = "Enterprise Architecture Rules";
         const card = await screen.findByRole("region", {name: projectName});
-        expect(within(card).getAllByRole("link")).toHaveLength(5);
+        expect(within(card).getAllByRole("link")).toHaveLength(6);
         const destinations = {
             "Repository": "https://github.com/DanieleMasone/enterprise-architecture-rules",
             "Live": "https://danielemasone.github.io/enterprise-architecture-rules/",
             "Artifact on Maven Central": "https://central.sonatype.com/artifact/io.github.danielemasone/enterprise-architecture-rules",
             "Docs": "https://danielemasone.github.io/enterprise-architecture-rules/javadoc/",
-            "Coverage": "https://danielemasone.github.io/enterprise-architecture-rules/coverage/"
+            "Coverage": "https://danielemasone.github.io/enterprise-architecture-rules/coverage/",
+            "Integrations and CI evidence": ADOPTION_EVIDENCE_URL
         };
         for (const [label, href] of Object.entries(destinations)) {
             const link = within(card).getByRole("link", {name: `${label}: ${projectName}`});
@@ -299,6 +325,11 @@ describe("GithubProjects", () => {
             expect(link).toHaveAttribute("rel", "noopener noreferrer");
         }
         expect(within(card).getByText("Maven Central")).toBeVisible();
+        expect(within(card).getByText("Integrations", {exact: true})).toBeVisible();
+        const highlights = within(card).getByRole("list", {name: `Highlights for ${projectName}`});
+        expect(within(highlights).getAllByRole("listitem")).toHaveLength(3);
+        expect(highlights).toHaveTextContent(/backend portfolio projects.*architecture tests run by CI/i);
+        expect(highlights).toHaveTextContent(/1\.0\.0 on Maven Central.*Java 21 and 25/);
         expect(screen.getByText("1–3 of 14 repositories")).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", {name: "Backend"}));

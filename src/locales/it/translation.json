@@ -58,7 +58,7 @@
   "home_focus_architecture": "Architettura enterprise e sistemi finanziari regolamentati",
   "home_focus_frontend": "Front-end architecture e UI enterprise accessibili",
   "home_focus_modernization": "Integrazione back-end e modernizzazione legacy",
-  "home_focus_quality": "Code quality, test, documentazione e CI/CD",
+  "home_focus_quality": "Governance architetturale e controlli di qualità automatizzati",
   "home_focus_training": "Formazione tecnica e condivisione pubblica",
   "projects_title": "Progetti",
   "show_technologies": "Mostra tecnologie",
@@ -95,15 +95,17 @@
         "maven-central_aria": "Artefatto su Maven Central"
       },
       "documentation": "Doc",
-      "coverage": "Coverage"
+      "coverage": "Coverage",
+      "adoption": "Integrazioni",
+      "adoption_aria": "Integrazioni e verifiche CI"
     },
     "projects": {
       "enterprise_architecture_rules": {
-        "summary": "Libreria Java riutilizzabile basata su ArchUnit per verificare confini dei package, dipendenze, livelli, moduli e cicli.",
+        "summary": "Libreria Java riutilizzabile per tradurre le decisioni architetturali in test ArchUnit.",
         "highlights": {
-          "boundaries": "Controlla il bytecode delle classi importate per individuare selettori di package obbligatori senza corrispondenze e dipendenze vietate o non autorizzate.",
-          "architecture": "Le regole ArchRule componibili verificano la direzione delle dipendenze tra livelli, le API pubbliche dei moduli, le dipendenze consentite tra moduli, l’indipendenza del dominio e i cicli tra gruppi di package o moduli.",
-          "delivery": "Distribuita su Maven Central, con test di integrazione del JAR in un progetto consumer, verifiche su Java 21 e 25, Javadoc e report di copertura pubblici."
+          "boundaries": "Verifica la presenza dei package, i vincoli sulle dipendenze, la loro direzione tra strati, i contratti tra moduli, l’indipendenza del dominio e i cicli.",
+          "adoption": "I progetti backend del portfolio usano la libreria nei test di architettura eseguiti in CI per applicare regole comuni.",
+          "delivery": "Versione 1.0.0 su Maven Central, verificata con Java 21 e 25 tramite test sul JAR distribuito, con Javadoc e report di copertura pubblici."
         }
       },
       "spring_modulith_order_platform": {
@@ -111,13 +113,13 @@
         "highlights": {
           "architecture": "Spring Modulith verifica i confini tra moduli. Il registro eventi su PostgreSQL consente di riprovare al riavvio le consegne incomplete, con elaborazione idempotente.",
           "contract": "Contratto REST OpenAPI-first, persistenza PostgreSQL con Flyway e risposte RFC 7807 ProblemDetail rendono espliciti API e comportamento dati.",
-          "quality": "La CI Maven valida test di integrazione Testcontainers, OpenAPI docs generate, coverage JaCoCo, Javadoc, Docker Compose e artifact GitHub Pages."
+          "quality": "I test con Enterprise Architecture Rules affiancano Spring Modulith nel verificare l’indipendenza del dominio e bloccare le dipendenze dirette dall’applicazione all’infrastruttura."
         }
       },
       "modular_monolith_ecommerce": {
         "summary": "Backend e-commerce modular monolith production-minded che mostra boundary di modulo, CQRS pragmatico, eventi interni, ordini idempotenti e documentazione tecnica pubblicata.",
         "highlights": {
-          "architecture": "Applicazione Spring Boot Maven multi-module con boundary catalog, orders, payment e shared-kernel verificati da ArchUnit.",
+          "architecture": "I test con Enterprise Architecture Rules verificano i contratti tra moduli, le API pubbliche e le dipendenze ammesse nel build Maven multi-modulo.",
           "integration": "PostgreSQL, Redis, Flyway e Docker Compose rendono realistici runtime locale e test di integrazione con Testcontainers.",
           "quality": "La CI pubblica dashboard, documentazione, OpenAPI UI/JSON, Javadoc, coverage e test report su GitHub Pages."
         }
@@ -126,7 +128,7 @@
         "summary": "Backend identity compatto ma production-style per mostrare API contract-first, gestione utenti versionata e verifiche reali su PostgreSQL.",
         "highlights": {
           "contract": "Contratto OpenAPI come fonte di verità, con interfacce Spring MVC e DTO generati durante la build.",
-          "architecture": "Boundary a layer tra API, dominio, servizio, persistenza e infrastruttura, con mapping MapStruct e migrazioni Flyway.",
+          "architecture": "I test con Enterprise Architecture Rules verificano la presenza dei package richiesti e limitano le dipendenze dirette tra API, dominio, servizi, persistenza e infrastruttura.",
           "quality": "Test unitari, web-layer, repository e integrazione Testcontainers, errori RFC 7807, validazione Docker e report JaCoCo pubblicati."
         }
       },
@@ -135,7 +137,7 @@
         "highlights": {
           "event_flow": "Flusso ordine focalizzato: API REST, persistenza PostgreSQL, evento Kafka order.created.v1 e dead-letter topic per i fallimenti.",
           "idempotency": "Consumer idempotente con tabella processed_events, retry con backoff fisso e gestione delle duplicate delivery senza effetti collaterali.",
-          "quality": "Build Maven con test Spring Boot, Mockito e Testcontainers, export OpenAPI, report JaCoCo e artifact GitHub Pages verificato in CI."
+          "quality": "I test con Enterprise Architecture Rules assegnano i package agli strati e verificano le direzioni consentite delle dipendenze. I controlli nativi tutelano l’adapter Kafka e i contratti di dominio."
         }
       },
       "react_bff_gateway": {
@@ -143,7 +145,7 @@
         "highlights": {
           "bff_boundary": "Espone una API stabile per il frontend e nasconde topologia, contratti e failure mode dei servizi downstream.",
           "security_resilience": "JWT Resource Server protegge l'API; WebClient e Resilience4j restituiscono un profilo guest o suggerimenti vuoti in caso di guasto downstream.",
-          "quality": "CI con verify Maven, JaCoCo, Javadoc, OpenAPI/Swagger UI generati, Docker Compose e pubblicazione GitHub Pages."
+          "quality": "I test con Enterprise Architecture Rules consentono solo le dipendenze interne approvate per l’API e vietano le dipendenze inverse verso l’API, affiancando i controlli nativi ArchUnit."
         }
       },
       "frontend_performance_lab": {
@@ -1066,7 +1068,7 @@
     },
     "githubProjects": {
       "title": "Progetti GitHub - Daniele Masone",
-      "description": "Repository pubblici GitHub di Daniele Masone, con codice ispezionabile, architettura, test, documentazione e deploy su GitHub Pages."
+      "description": "Repository GitHub pubblici di Daniele Masone con codice consultabile, controlli architetturali riutilizzabili nella CI del backend, test e documentazione pubblica."
     },
     "courses": {
       "title": "Corsi - Daniele Masone",

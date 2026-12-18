@@ -26,7 +26,7 @@ vi.mock('react-i18next', () => ({
                 home_focus_architecture: 'Enterprise architecture & regulated financial systems',
                 home_focus_frontend: 'Front-end architecture & accessible enterprise UI',
                 home_focus_modernization: 'Back-end integration & legacy modernization',
-                home_focus_quality: 'Code quality, testing, documentation & CI/CD',
+                home_focus_quality: 'Architecture governance & automated quality gates',
                 home_focus_training: 'Technical training & public knowledge sharing',
                 follow_linkedin: 'Follow on LinkedIn'
             };
@@ -86,9 +86,11 @@ describe('Home component', () => {
         const copy = screen.getByTestId('home-copy');
         const avatarSection = screen.getByTestId('page-grid');
         const metrics = screen.getByTestId('home-metrics');
+        const focusList = screen.getByRole('list', {name: 'Focus areas'});
 
         expect(copy.compareDocumentPosition(avatarSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(avatarSection.compareDocumentPosition(metrics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(metrics.compareDocumentPosition(focusList) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     test('renders LinkedIn button with correct text', () => {
@@ -138,7 +140,7 @@ describe('Home component', () => {
         expect(screen.getByText('Enterprise architecture & regulated financial systems')).toBeInTheDocument();
         expect(screen.getByText('Front-end architecture & accessible enterprise UI')).toBeInTheDocument();
         expect(screen.getByText('Back-end integration & legacy modernization')).toBeInTheDocument();
-        expect(screen.getByText('Code quality, testing, documentation & CI/CD')).toBeInTheDocument();
+        expect(screen.getByText('Architecture governance & automated quality gates')).toBeInTheDocument();
         expect(screen.getByText('Technical training & public knowledge sharing')).toBeInTheDocument();
     });
 

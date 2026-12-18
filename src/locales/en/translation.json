@@ -58,7 +58,7 @@
   "home_focus_architecture": "Enterprise architecture & regulated financial systems",
   "home_focus_frontend": "Front-end architecture & accessible enterprise UI",
   "home_focus_modernization": "Back-end integration & legacy modernization",
-  "home_focus_quality": "Code quality, testing, documentation & CI/CD",
+  "home_focus_quality": "Architecture governance & automated quality gates",
   "home_focus_training": "Technical training & public knowledge sharing",
   "projects_title": "Projects",
   "show_technologies": "Show technologies",
@@ -95,15 +95,17 @@
         "maven-central_aria": "Artifact on Maven Central"
       },
       "documentation": "Docs",
-      "coverage": "Coverage"
+      "coverage": "Coverage",
+      "adoption": "Integrations",
+      "adoption_aria": "Integrations and CI evidence"
     },
     "projects": {
       "enterprise_architecture_rules": {
-        "summary": "Reusable Java library built on ArchUnit to test package boundaries, dependencies, layers, modules, and cycles.",
+        "summary": "Reusable Java library for turning architecture decisions into ArchUnit tests.",
         "highlights": {
-          "boundaries": "Checks imported bytecode for required package selectors that match no classes and for forbidden dependencies or dependencies outside an allowlist.",
-          "architecture": "Composable ArchRule policies check layer direction, public module APIs, allowed inter-module dependencies, domain independence, and cycles among package groups or modules.",
-          "delivery": "Published to Maven Central with tests that consume the packaged JAR, Java 21 and 25 compatibility checks, public Javadoc, and coverage reports."
+          "boundaries": "Checks required packages, dependency restrictions, layer directions, module contracts, domain independence and cycles.",
+          "adoption": "Backend portfolio projects use the library in architecture tests run by CI to enforce shared policies.",
+          "delivery": "Version 1.0.0 on Maven Central, verified on Java 21 and 25 with packaged-consumer tests, public Javadoc and coverage reports."
         }
       },
       "spring_modulith_order_platform": {
@@ -111,13 +113,13 @@
         "highlights": {
           "architecture": "Spring Modulith verifies module boundaries. Its PostgreSQL-backed event registry supports retrying unfinished deliveries on restart, with idempotent handlers.",
           "contract": "OpenAPI-first REST contract, PostgreSQL persistence with Flyway and RFC 7807 ProblemDetail responses keep API and data behavior explicit.",
-          "quality": "Maven CI validates Testcontainers integration tests, generated OpenAPI docs, JaCoCo coverage, Javadoc, Docker Compose and GitHub Pages artifacts."
+          "quality": "Architecture tests with Enterprise Architecture Rules check domain independence and block direct application-to-infrastructure dependencies alongside Spring Modulith verification."
         }
       },
       "modular_monolith_ecommerce": {
         "summary": "Production-minded modular monolith e-commerce backend showcasing module boundaries, pragmatic CQRS, internal events, idempotent orders and published technical documentation.",
         "highlights": {
-          "architecture": "Maven multi-module Spring Boot application with catalog, orders, payment and shared-kernel boundaries enforced by ArchUnit.",
+          "architecture": "Architecture tests with Enterprise Architecture Rules enforce module contracts, public module APIs and allowed dependencies in the Maven multi-module build.",
           "integration": "PostgreSQL, Redis, Flyway and Docker Compose support realistic local runtime and Testcontainers integration tests.",
           "quality": "CI publishes dashboard, documentation, OpenAPI UI/JSON, Javadoc, coverage and test reports through GitHub Pages."
         }
@@ -126,7 +128,7 @@
         "summary": "Compact production-style identity backend showcasing contract-first APIs, versioned user management and real PostgreSQL verification.",
         "highlights": {
           "contract": "OpenAPI contract as source of truth, with Spring MVC interfaces and DTOs generated during the build.",
-          "architecture": "Layered boundaries across API, domain, service, persistence and infrastructure, with MapStruct mapping and Flyway migrations.",
+          "architecture": "Architecture tests with Enterprise Architecture Rules verify required packages and restrict direct dependencies across API, domain, service, persistence and infrastructure layers.",
           "quality": "Unit, web-layer, repository and Testcontainers integration tests, RFC 7807 errors, Docker validation and published JaCoCo reports."
         }
       },
@@ -135,7 +137,7 @@
         "highlights": {
           "event_flow": "Focused order flow with REST API, PostgreSQL persistence, Kafka order.created.v1 events and a dead-letter topic for exhausted failures.",
           "idempotency": "Idempotent consumer processing through a processed_events table, fixed-backoff retries and duplicate delivery handling without repeated side effects.",
-          "quality": "Maven build with Spring Boot, Mockito and Testcontainers tests, OpenAPI export, JaCoCo reports and a CI-verified GitHub Pages artifact."
+          "quality": "Architecture tests with Enterprise Architecture Rules assign packages to layers and enforce allowed dependency directions. Native checks guard the Kafka adapter and domain contracts."
         }
       },
       "react_bff_gateway": {
@@ -143,7 +145,7 @@
         "highlights": {
           "bff_boundary": "Exposes one stable frontend API while hiding downstream topology, contracts and failure modes from the browser.",
           "security_resilience": "JWT Resource Server protects the API; WebClient and Resilience4j return a guest profile or empty recommendations when downstream services fail.",
-          "quality": "CI runs Maven verify, JaCoCo, Javadoc, generated OpenAPI/Swagger UI, Docker Compose checks and GitHub Pages publication."
+          "quality": "Architecture tests with Enterprise Architecture Rules allow only approved internal API dependencies and forbid back-dependencies to the API, alongside native ArchUnit checks."
         }
       },
       "frontend_performance_lab": {
@@ -1066,7 +1068,7 @@
     },
     "githubProjects": {
       "title": "GitHub Projects - Daniele Masone",
-      "description": "Public GitHub repositories by Daniele Masone, with inspectable code, architecture, tests, documentation and GitHub Pages delivery."
+      "description": "Explore Daniele Masone’s public GitHub projects, with inspectable code, reusable architecture checks in backend CI, tests and published documentation."
     },
     "courses": {
       "title": "Courses - Daniele Masone",

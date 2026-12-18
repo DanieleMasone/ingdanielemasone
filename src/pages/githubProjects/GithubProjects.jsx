@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {BookOpen, ExternalLink, Package as PackageIcon, ShieldCheck} from "lucide-react";
+import {BookOpen, ExternalLink, Network, Package as PackageIcon, ShieldCheck} from "lucide-react";
 import clsx from "clsx";
 import {SeoHead} from "@/components/seoHead/SeoHead";
 import {PageSection} from "@/components/ui/pageSection/PageSection";
@@ -27,7 +27,8 @@ const RESOURCE_ICONS = {
     live: ExternalLink,
     package: PackageIcon,
     documentation: BookOpen,
-    coverage: ShieldCheck
+    coverage: ShieldCheck,
+    adoption: Network
 };
 
 /**

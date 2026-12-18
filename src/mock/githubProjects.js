@@ -20,7 +20,7 @@
  *   highlightsKeys: string[],
  *   tech: string,
  *   links: Array<
- *     {type: "repository" | "live" | "documentation" | "coverage", href: string} |
+ *     {type: "repository" | "live" | "documentation" | "coverage" | "adoption", href: string} |
  *     {type: "package", registry: "npm" | "maven-central", href: string}
  *   >
  * }>}
@@ -34,7 +34,7 @@ export const githubProjects = [
         summaryKey: "github_projects_page.projects.enterprise_architecture_rules.summary",
         highlightsKeys: [
             "github_projects_page.projects.enterprise_architecture_rules.highlights.boundaries",
-            "github_projects_page.projects.enterprise_architecture_rules.highlights.architecture",
+            "github_projects_page.projects.enterprise_architecture_rules.highlights.adoption",
             "github_projects_page.projects.enterprise_architecture_rules.highlights.delivery"
         ],
         tech: "Java 21, ArchUnit, JUnit, Maven, Maven Central, JaCoCo, Javadoc, Python, GPG, CodeQL, GitHub Actions, GitHub Pages",
@@ -59,6 +59,10 @@ export const githubProjects = [
             {
                 type: "coverage",
                 href: "https://danielemasone.github.io/enterprise-architecture-rules/coverage/"
+            },
+            {
+                type: "adoption",
+                href: "https://github.com/DanieleMasone/enterprise-architecture-rules/blob/main/docs/consumer-examples.md#published-100-integrations"
             }
         ]
     },
@@ -73,7 +77,7 @@ export const githubProjects = [
             "github_projects_page.projects.spring_modulith_order_platform.highlights.contract",
             "github_projects_page.projects.spring_modulith_order_platform.highlights.quality"
         ],
-        tech: "Java 21, Spring Boot 4, Spring Modulith 2, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, OpenAPI Generator, RFC 7807 Problem Details, Testcontainers, JUnit, JaCoCo, Javadoc, Maven, Docker Compose, GitHub Actions, GitHub Pages",
+        tech: "Java 21, Spring Boot 4, Spring Modulith 2, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, OpenAPI Generator, RFC 7807 Problem Details, Testcontainers, JUnit, Enterprise Architecture Rules, JaCoCo, Javadoc, Maven, Docker Compose, GitHub Actions, GitHub Pages",
         links: [
             {
                 type: "repository",
@@ -104,7 +108,7 @@ export const githubProjects = [
             "github_projects_page.projects.modular_monolith_ecommerce.highlights.integration",
             "github_projects_page.projects.modular_monolith_ecommerce.highlights.quality"
         ],
-        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Redis, Flyway, Maven multi-module, Testcontainers, ArchUnit, MapStruct, springdoc-openapi, JaCoCo, Javadoc, Docker Compose, GitHub Actions, GitHub Pages",
+        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Redis, Flyway, Maven multi-module, Testcontainers, ArchUnit, Enterprise Architecture Rules, MapStruct, springdoc-openapi, JaCoCo, Javadoc, Docker Compose, GitHub Actions, GitHub Pages",
         links: [
             {
                 type: "repository",
@@ -135,7 +139,7 @@ export const githubProjects = [
             "github_projects_page.projects.identity_service.highlights.architecture",
             "github_projects_page.projects.identity_service.highlights.quality"
         ],
-        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, OpenAPI Generator, MapStruct, BCrypt, RFC 7807 Problem Details, Testcontainers, JaCoCo, Maven, Docker Compose, GitHub Actions, GitHub Pages",
+        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, OpenAPI Generator, MapStruct, BCrypt, RFC 7807 Problem Details, Testcontainers, Enterprise Architecture Rules, JaCoCo, Maven, Docker Compose, GitHub Actions, GitHub Pages",
         links: [
             {
                 type: "repository",
@@ -166,7 +170,7 @@ export const githubProjects = [
             "github_projects_page.projects.order_events_service.highlights.idempotency",
             "github_projects_page.projects.order_events_service.highlights.quality"
         ],
-        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, Spring Kafka, Maven, Testcontainers, JaCoCo, OpenAPI, RFC 9457 Problem Details, Docker Compose, GitHub Actions, GitHub Pages",
+        tech: "Java 21, Spring Boot 4, Spring Web MVC, Spring Data JPA, PostgreSQL, Flyway, Spring Kafka, Maven, Testcontainers, Enterprise Architecture Rules, JaCoCo, OpenAPI, RFC 9457 Problem Details, Docker Compose, GitHub Actions, GitHub Pages",
         links: [
             {
                 type: "repository",
@@ -197,7 +201,7 @@ export const githubProjects = [
             "github_projects_page.projects.react_bff_gateway.highlights.security_resilience",
             "github_projects_page.projects.react_bff_gateway.highlights.quality"
         ],
-        tech: "Java 21, Spring Boot 4, Spring WebFlux, WebClient, Spring Security, Resilience4j, Actuator, OpenAPI, JUnit, WebTestClient, Reactor Test, MockWebServer, WireMock, ArchUnit, JaCoCo, Javadoc, Docker Compose, GitHub Actions, GitHub Pages",
+        tech: "Java 21, Spring Boot 4, Spring WebFlux, WebClient, Spring Security, Resilience4j, Actuator, OpenAPI, JUnit, WebTestClient, Reactor Test, MockWebServer, WireMock, ArchUnit, Enterprise Architecture Rules, JaCoCo, Javadoc, Docker Compose, GitHub Actions, GitHub Pages",
         links: [
             {
                 type: "repository",

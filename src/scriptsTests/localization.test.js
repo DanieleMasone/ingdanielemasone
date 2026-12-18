@@ -316,6 +316,32 @@ describe("localized portfolio content", () => {
         }
     });
 
+    test("describes test-time architecture adoption and labels its evidence across languages", () => {
+        const consumers = githubProjects.filter(({tech}) => tech.split(", ")
+            .includes("Enterprise Architecture Rules"));
+
+        for (const localeCode of localeCodes) {
+            const locale = readLocale(localeCode);
+            const {links, projects: localizedProjects} = locale.github_projects_page;
+            const adoption = localizedProjects.enterprise_architecture_rules.highlights.adoption;
+
+            expect(adoption, localeCode).toMatch(/\b(?:CI|CI-Architekturtests)\b/);
+            expect(adoption, localeCode).toMatch(/backend/i);
+            expect(links.adoption_aria, localeCode).toContain(links.adoption);
+            expect(links.adoption_aria, localeCode).toMatch(/\bCI\b/);
+            expect(locale.home_focus_quality, localeCode).toMatch(/archite[ckt]|arquitec/i);
+            expect(locale.home_focus_quality, localeCode).toMatch(/automat/i);
+            expect(locale.seo.githubProjects.description, localeCode).toMatch(/\bCI\b/);
+
+            for (const consumer of consumers) {
+                const highlights = consumer.highlightsKeys.map((key) => getValue(locale, key));
+                expect(highlights, `${localeCode}:${consumer.id}`).toContainEqual(
+                    expect.stringMatching(/(?:test|pruebas).*Enterprise Architecture Rules/i)
+                );
+            }
+        }
+    });
+
     test("does not contain empty localized strings", () => {
         for (const localeCode of localeCodes) {
             for (const [key, value] of walkValues(readLocale(localeCode))) {

@@ -70,7 +70,7 @@ test.describe('mobile collection toolbar', () => {
     await expect(page.getByRole('heading', {name: 'Progetti GitHub'})).toBeVisible();
     await expect(page.getByTestId('collection-summary')).toHaveText('1–3 di 14 repository');
     const library = page.getByRole('region', {name: 'Enterprise Architecture Rules'});
-    await expect(library.getByRole('link')).toHaveCount(5);
+    await expect(library.getByRole('link')).toHaveCount(6);
     await expect(library.getByRole('link', {name: 'Artefatto su Maven Central: Enterprise Architecture Rules'}))
       .toBeVisible();
     await expect(page.getByRole('navigation', {name: 'Paginazione'})).toBeVisible();
@@ -82,4 +82,41 @@ test.describe('mobile collection toolbar', () => {
 
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
   });
+});
+
+test('library integrations remain readable and keyboard reachable across layouts', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'dark', reducedMotion: 'reduce'});
+  await page.goto('github-projects/');
+
+  for (const locale of [
+    {code: 'de', label: 'Integrationen und CI-Nachweise'},
+    {code: 'fr', label: 'Intégrations et résultats de CI'},
+  ]) {
+    await page.evaluate(code => localStorage.setItem('i18nextLng', code), locale.code);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+
+    const library = page.getByRole('region', {name: 'Enterprise Architecture Rules'});
+    const evidence = library.getByRole('link', {name: `${locale.label}: Enterprise Architecture Rules`});
+    await expect(evidence).toHaveAttribute('href', /\/consumer-examples\.md#published-100-integrations$/);
+
+    for (const {width, columns} of [{width: 320, columns: 1}, {width: 768, columns: 2}, {width: 1440, columns: 2}]) {
+      await page.setViewportSize({width, height: 900});
+      const geometry = await library.getByRole('link').evaluateAll(links => links.map(link => {
+        const {x, y} = link.getBoundingClientRect();
+        return {x, y, overflow: link.scrollWidth - link.clientWidth};
+      }));
+      const layout = `${locale.code} at ${width}px`;
+      expect(new Set(geometry.map(({x}) => x)).size, layout).toBe(columns);
+      expect(new Set(geometry.map(({y}) => y)).size, layout).toBe(6 / columns);
+      expect(Math.max(...geometry.map(({overflow}) => overflow)), layout).toBeLessThanOrEqual(1);
+      const overflow = await page.locator('html').evaluate(el => el.scrollWidth - el.clientWidth);
+      expect(overflow, layout).toBeLessThanOrEqual(1);
+    }
+
+    await library.getByRole('link', {name: 'Coverage: Enterprise Architecture Rules'}).focus();
+    await page.keyboard.press('Tab');
+    await expect(evidence).toBeFocused();
+  }
 });

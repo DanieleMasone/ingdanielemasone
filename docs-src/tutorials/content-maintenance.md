@@ -52,6 +52,12 @@ of `npm` or `maven-central`. Keep the visible label and accessible name for
 each registry in every locale. The Home published-library metric counts these
 package resources across registries.
 
+Use an `adoption` resource to link a library to public evidence of its use in
+other portfolio repositories. Give it a short visible label and a localized
+accessible name that identifies the type of evidence. Describe what each
+consumer checks and where the checks run. Keep historical test totals in the
+linked evidence. The adoption resource does not count as a published package.
+
 Focused tests usually live in `src/pages/githubProjects/GithubProjects.test.jsx`. Update E2E only when browser behavior, pagination, routing or published links change in a deployment-relevant way.
 
 ## Professional projects
